@@ -6,6 +6,7 @@ import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.LoginRequest
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Paciente
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RegistroRequest
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Resource
 import java.io.IOException
@@ -147,6 +148,19 @@ class SaberComerRepository(private val api: ApiService) {
         return when (e) {
             is IOException -> Resource.Error("Error de conexión. Verifica tu internet.")
             else -> Resource.Error("Error inesperado: ${e.message}")
+        }
+    }
+
+    suspend fun registrarUsuario(usuario: Usuario, pin: String): Resource<Usuario> {
+        return safeApiCall {
+            api.registrarUsuario(
+                RegistroRequest(
+                    usuario = usuario.usuario,
+                    correo = usuario.correo,
+                    pin = pin,
+                    role = usuario.role
+                )
+            )
         }
     }
 }

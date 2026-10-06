@@ -10,4 +10,6 @@ sealed class Screen(val route: String) {
     }
     object Calendario : Screen("calendario_screen")
     object Configuracion : Screen("configuracion_screen")
+
+    object Registro : Screen("registro_screen")
 }

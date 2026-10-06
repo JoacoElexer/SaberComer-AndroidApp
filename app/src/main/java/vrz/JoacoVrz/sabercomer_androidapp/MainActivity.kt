@@ -36,6 +36,7 @@ import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.CrearPacienteScreen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.HomeScreen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.LoginScreen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.PatientDetailScreen
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.RegisterScreen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.testScreens.TestConnectionScreen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.testScreens.TestControlScreen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.testScreens.TestLoginScreen
@@ -65,10 +66,23 @@ class MainActivity : ComponentActivity() {
                         val loginViewModel: LoginViewModel = viewModel(factory = factory)
 
                         LoginScreen(
+                            navController = navController,
                             viewModel = loginViewModel,
                             onLoginSuccess = {
                                 navController.navigate(Screen.Home.route) {
                                     popUpTo(Screen.Login.route) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+
+                    composable(Screen.Registro.route) {
+                        RegisterScreen(
+                            viewModel = viewModel(factory = factory),
+                            navController = navController,
+                            onRegisterSuccess = {
+                                navController.navigate(Screen.Home.route) {
+                                    popUpTo(Screen.Registro.route) { inclusive = true }
                                 }
                             }
                         )

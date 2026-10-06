@@ -11,6 +11,7 @@ import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.LoginRequest
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Paciente
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RegistroRequest
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
 
 interface ApiService {
@@ -23,7 +24,7 @@ interface ApiService {
     suspend fun getUserByRole(@Path("rol") rol: String): Response<List<Usuario>>
     // Crear usuario
     @POST("users/")
-    suspend fun createUser(@Body usuario: Usuario): Response<Usuario>
+    suspend fun registrarUsuario(@Body request: RegistroRequest): Response<Usuario>
     // Login
     @POST("users/login")
     suspend fun loginUser(@Body loginRequest: LoginRequest): Response<Usuario>

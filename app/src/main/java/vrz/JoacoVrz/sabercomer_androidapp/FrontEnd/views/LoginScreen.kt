@@ -47,11 +47,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.InputComponent
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.PwInputComponent
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.navigation.Screen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.LoginViewModel
 import vrz.JoacoVrz.sabercomer_androidapp.R
+import androidx.navigation.NavController
 
 @Composable
-fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit) {
+fun LoginScreen(navController: NavController, viewModel: LoginViewModel, onLoginSuccess: () -> Unit) {
     val state by viewModel.loginState.collectAsStateWithLifecycle()
     var correo by remember { mutableStateOf("joacoe.vrz@example.com") }
     var pin by remember { mutableStateOf("root") } // TODO: eliminar datos de login por defecto
@@ -178,9 +180,9 @@ fun LoginScreen(viewModel: LoginViewModel, onLoginSuccess: () -> Unit) {
                             text = "registrate",
                             color = Color(0xFF2153A7),
                             modifier = Modifier
-                                .clickable(
-                                    onClick = {} //{ navController.navigate("RegisterScreenRoute") }
-                                ) // TODO: implementar registro
+                                .clickable {
+                                    navController.navigate(Screen.Registro.route)
+                                }
                         )
                     }
                 }

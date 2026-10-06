@@ -21,6 +21,13 @@ data class LoginRequest(
     val pin: String
 )
 
+data class RegistroRequest(
+    val usuario: String,
+    val correo: String,
+    val pin: String,
+    val role: UserRole?
+)
+
 // Respuesta específica del Login (A veces devuelve token + usuario)
 // Asumiremos que devuelve el objeto Usuario por ahora.
 // Si tu backend devuelve { token: "...", user: { ... } }, habría que ajustar esto.
