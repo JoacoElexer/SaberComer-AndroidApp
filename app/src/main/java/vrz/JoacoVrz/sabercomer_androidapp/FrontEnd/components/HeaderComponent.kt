@@ -1,6 +1,11 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +27,12 @@ import androidx.compose.ui.unit.sp
 import vrz.JoacoVrz.sabercomer_androidapp.R
 
 @Composable
-fun HeaderComponent(title: String, subtitle: String) {
+fun HeaderComponent(
+    title: String,
+    subtitle: String,
+    onAvatarClick: (() -> Unit)? = null,
+    notificaciones: Int = 0
+) {
     val title = title
     Box(
         modifier = Modifier
@@ -51,11 +61,27 @@ fun HeaderComponent(title: String, subtitle: String) {
                 )
             }
             HorizontalDivider(modifier = Modifier.weight(1f), color = Color.Transparent)
-            Image(
-                painter = painterResource(id = R.drawable.user_circle_fill),
-                contentDescription = null,
-                modifier = Modifier.size(50.dp)
-            )
+            BadgedBox(
+                badge = {
+                    if (notificaciones > 0) {
+                        Badge(containerColor = Color(0xFFD32F2F), contentColor = Color.White) {
+                            Text(if (notificaciones > 99) "99+" else notificaciones.toString())
+                        }
+                    }
+                }
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.user_circle_fill),
+                    contentDescription = if (onAvatarClick != null) "Mi cuenta" else null,
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(CircleShape)
+                        .then(
+                            if (onAvatarClick != null) Modifier.clickable(onClick = onAvatarClick)
+                            else Modifier
+                        )
+                )
+            }
         }
     }
 }

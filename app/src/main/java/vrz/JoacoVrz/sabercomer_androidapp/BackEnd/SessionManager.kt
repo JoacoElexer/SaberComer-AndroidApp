@@ -30,6 +30,11 @@ class SessionManager private constructor(context: Context) {
             .apply()
     }
 
+    // Reemplaza los datos del usuario guardado (por ejemplo, después de GET /users/me)
+    fun actualizarUsuario(usuario: Usuario) {
+        prefs.edit().putString(CLAVE_USUARIO, gson.toJson(usuario)).apply()
+    }
+
     // Reemplaza solo el token (por ejemplo, después de cambiar la contraseña)
     fun actualizarToken(token: String, expiresAt: String) {
         prefs.edit()

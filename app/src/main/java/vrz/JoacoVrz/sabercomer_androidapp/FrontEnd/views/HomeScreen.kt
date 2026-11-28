@@ -67,7 +67,11 @@ import java.time.ZoneOffset
 private val ColorPrimario = Color(0xFF006192)
 
 @Composable
-fun HomeScreen(navController: NavController, viewModel: PatientsViewModel) {
+fun HomeScreen(
+    navController: NavController,
+    viewModel: PatientsViewModel,
+    solicitudesPendientes: Int = 0     // solo > 0 para admins: globo rojo en el avatar
+) {
     val pacientes by viewModel.pacientes.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
@@ -137,7 +141,12 @@ fun HomeScreen(navController: NavController, viewModel: PatientsViewModel) {
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                HeaderComponent("Lista de Pacientes", "Inicio")
+                HeaderComponent(
+                    title = "Lista de Pacientes",
+                    subtitle = "Inicio",
+                    onAvatarClick = { navController.navigate(Screen.Cuenta.route) },
+                    notificaciones = solicitudesPendientes
+                )
             }
 
             Box(

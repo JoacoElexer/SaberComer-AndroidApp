@@ -47,6 +47,15 @@ class SaberComerRepository(
 
     fun cerrarSesion() = sessionManager.cerrarSesion()
 
+    // Datos frescos del usuario de la sesión; también actualiza los guardados
+    suspend fun getMiUsuario(): Resource<Usuario> {
+        return safeApiCall { api.getMe() }.mapear { dto ->
+            val usuario = dto.aUsuario()
+            sessionManager.actualizarUsuario(usuario)
+            usuario
+        }
+    }
+
     // Registro público: la cuenta queda "pendiente" hasta que un admin la apruebe
     suspend fun registrarUsuario(usuario: String, correo: String, password: String): Resource<Usuario> {
         return safeApiCall {

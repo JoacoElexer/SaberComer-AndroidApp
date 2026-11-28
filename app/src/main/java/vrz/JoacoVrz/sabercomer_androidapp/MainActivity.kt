@@ -12,6 +12,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,6 +32,8 @@ import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.SessionManager
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.navigation.Screen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.repository.SaberComerRepository
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.ControlClinicoViewModel
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.CuentaViewModel
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views.CuentaScreen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.LoginViewModel
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.PatientsViewModel
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.RecordMedidasViewModel
@@ -111,7 +115,26 @@ class MainActivity : ComponentActivity() {
                     // 2. PANTALLA HOME (Lista de Pacientes)
                     composable(Screen.Home.route) {
                         val homeViewModel: PatientsViewModel = viewModel(factory = factory)
-                        HomeScreen(navController, homeViewModel)
+                        // Solo para el globo de solicitudes pendientes (admins)
+                        val cuentaViewModel: CuentaViewModel = viewModel(factory = factory)
+                        val solicitudes by cuentaViewModel.totalSolicitudes.collectAsStateWithLifecycle()
+                        LaunchedEffect(Unit) { cuentaViewModel.cargarSolicitudesSiEsAdmin() }
+
+                        HomeScreen(navController, homeViewModel, solicitudesPendientes = solicitudes)
+                    }
+
+                    // MI CUENTA (datos, solicitudes de cuenta para admins y cerrar sesión)
+                    composable(Screen.Cuenta.route) {
+                        CuentaScreen(
+                            navController = navController,
+                            viewModel = viewModel(factory = factory),
+                            onSesionCerrada = {
+                                navController.navigate(Screen.Login.route) {
+                                    popUpTo(0) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            }
+                        )
                     }
 
                     // 3. CREAR PACIENTE

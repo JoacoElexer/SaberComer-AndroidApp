@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -19,13 +20,15 @@ fun ConfirmacionDialog(
     titulo: String,
     mensaje: String,
     onConfirmar: () -> Unit,
-    onCancelar: () -> Unit
+    onCancelar: () -> Unit,
+    textoConfirmar: String = "Eliminar",
+    icono: ImageVector = Icons.Default.Delete
 ) {
     AlertDialog(
         onDismissRequest = onCancelar,
         icon = {
             Icon(
-                imageVector = Icons.Default.Delete,
+                imageVector = icono,
                 contentDescription = null,
                 tint = Color.Red
             )
@@ -41,7 +44,7 @@ fun ConfirmacionDialog(
                 onClick = onConfirmar,
                 colors = ButtonDefaults.textButtonColors(contentColor = Color.Red)
             ) {
-                Text("Eliminar", fontWeight = FontWeight.Bold)
+                Text(textoConfirmar, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

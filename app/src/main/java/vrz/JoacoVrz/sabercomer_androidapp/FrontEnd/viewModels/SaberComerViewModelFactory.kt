@@ -22,6 +22,9 @@ class SaberComerViewModelFactory(private val repository: SaberComerRepository) :
         if (modelClass.isAssignableFrom(RegisterViewModel::class.java)) {
             return RegisterViewModel(repository) as T
         }
+        if (modelClass.isAssignableFrom(CuentaViewModel::class.java)) {
+            return CuentaViewModel(repository) as T
+        }
         throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     }
 }
