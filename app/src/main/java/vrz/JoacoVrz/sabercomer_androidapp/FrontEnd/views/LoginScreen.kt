@@ -55,7 +55,7 @@ import androidx.navigation.NavController
 @Composable
 fun LoginScreen(navController: NavController, viewModel: LoginViewModel, onLoginSuccess: () -> Unit) {
     val state by viewModel.loginState.collectAsStateWithLifecycle()
-    var correo by remember { mutableStateOf("joacoe.vrz@example.com") }
+    var correo by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") } // TODO: eliminar datos de login por defecto
 
     var mostrarDialogError by remember { mutableStateOf(false) }
