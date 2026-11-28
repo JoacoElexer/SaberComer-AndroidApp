@@ -2,6 +2,7 @@ package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -104,6 +105,32 @@ fun BarraFiltroFechas(
     }
 }
 
+// Encabezado del calendario de rango con las etiquetas "Inicio" y "Fin"
+@Composable
+private fun EncabezadoRango(inicioMillis: Long?, finMillis: Long?) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 24.dp, end = 12.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(32.dp)
+    ) {
+        ExtremoRango("Inicio", inicioMillis)
+        ExtremoRango("Fin", finMillis)
+    }
+}
+
+@Composable
+private fun ExtremoRango(etiqueta: String, millis: Long?) {
+    Column {
+        Text(etiqueta, fontSize = 12.sp, color = Color.Gray)
+        Text(
+            text = millis?.let { DateUtils.formatearRango(DateUtils.millisDatePickerAFecha(it), DateUtils.millisDatePickerAFecha(it)) } ?: "—",
+            fontSize = 20.sp,
+            color = Color.Black
+        )
+    }
+}
+
 /**
  * Calendario para elegir un rango de días.
  * - Para un solo día: tocar el mismo día dos veces, o tocarlo una vez y presionar Aceptar.
@@ -159,6 +186,12 @@ fun SelectorRangoFechas(
                     "Elige el rango (toca dos veces el mismo día para uno solo)",
                     fontSize = 13.sp,
                     modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp)
+                )
+            },
+            headline = {
+                EncabezadoRango(
+                    inicioMillis = estado.selectedStartDateMillis,
+                    finMillis = estado.selectedEndDateMillis
                 )
             },
             modifier = Modifier.weight(1f)

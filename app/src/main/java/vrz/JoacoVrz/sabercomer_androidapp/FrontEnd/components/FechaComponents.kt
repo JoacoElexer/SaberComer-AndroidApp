@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
 import java.time.LocalDate
@@ -95,6 +96,7 @@ fun CampoFecha(
     fechaMaxima: LocalDate? = LocalDate.now()
 ) {
     var mostrarCalendario by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     val fecha = remember(valor) {
         try { LocalDate.parse(valor) } catch (e: Exception) { null }
     }
@@ -130,7 +132,11 @@ fun CampoFecha(
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .clickable { mostrarCalendario = true }
+                .clickable {
+                    // Sin foco en otro campo, el teclado no se reabre al cerrar el calendario
+                    focusManager.clearFocus()
+                    mostrarCalendario = true
+                }
         )
     }
 

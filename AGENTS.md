@@ -197,7 +197,9 @@ Home (avatar del header) → Mi cuenta
 ### ModalBottomSheet — cierre inesperado ⚠️
 - **Síntoma:** El sheet se cierra al presionar atrás o al cerrar el teclado.
 - **Intentos fallidos:** `BackHandler` fuera del sheet, `BackHandler` dentro del contenido, `confirmValueChange = { false }` (congela la app), `SoftwareKeyboardController.hide()`.
-- **Estado:** Sin resolver.
+- **Causa probable:** el botón del sistema para bajar el teclado envía "atrás", y el sheet lo usa para cerrarse.
+- **Intento actual (pendiente de probar):** `properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false)` en los sheets de control y medidas. El sheet se cierra con Cancelar, Guardar, deslizando hacia abajo o tocando fuera; "atrás" ya no lo cierra.
+- **Estado:** Sin confirmar en dispositivo.
 - **No volver a sugerir** los enfoques ya intentados sin nueva evidencia.
 
 ---

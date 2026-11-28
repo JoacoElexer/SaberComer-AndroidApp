@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
@@ -162,7 +163,10 @@ fun TabControlClinico(
                 controlEditando = null
             },
             sheetState = sheetState,
-            containerColor = Color.White
+            containerColor = Color.White,
+            // El botón del sistema para bajar el teclado envía "atrás"; si el sheet lo
+            // escucha, se cierra junto con el teclado. Así solo se baja el teclado.
+            properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false)
         ) {
             ControlClinicoForm(
                 pacienteId = pacienteId,
@@ -259,10 +263,10 @@ private fun ControlClinicoCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 if (control.peso != null) {
-                    Text("⚖️ ${control.peso} kg", fontSize = 14.sp, color = Color.Black)
+                    Text("Peso: ${control.peso} kg", fontSize = 14.sp, color = Color.Black)
                 }
                 if (control.calificacion != null) {
-                    Text("⭐ ${control.calificacion}/10", fontSize = 14.sp, color = Color.Black)
+                    Text("Calificación: ${control.calificacion}/10", fontSize = 14.sp, color = Color.Black)
                 }
             }
 
