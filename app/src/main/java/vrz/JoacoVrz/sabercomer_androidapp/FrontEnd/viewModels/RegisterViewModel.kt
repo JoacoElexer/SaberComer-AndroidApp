@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.repository.SaberComerRepository
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Resource
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Validaciones
 
 class RegisterViewModel(private val repository: SaberComerRepository) : ViewModel() {
 
@@ -42,7 +43,7 @@ class RegisterViewModel(private val repository: SaberComerRepository) : ViewMode
             _registerState.value = RegisterState.Error("El correo no tiene un formato válido.")
             return
         }
-        val errorPassword = validarPassword(password)
+        val errorPassword = Validaciones.validarPassword(password)
         if (errorPassword != null) {
             _registerState.value = RegisterState.Error(errorPassword)
             return
@@ -70,19 +71,6 @@ class RegisterViewModel(private val repository: SaberComerRepository) : ViewMode
                 }
                 else -> {}
             }
-        }
-    }
-
-    // Política de la API: entre 8 caracteres y 72 bytes, con al menos una letra y un número
-    private fun validarPassword(password: String): String? {
-        return when {
-            password.length < 8 ->
-                "La contraseña debe tener al menos 8 caracteres."
-            password.toByteArray(Charsets.UTF_8).size > 72 ->
-                "La contraseña es demasiado larga."
-            !password.any { it.isLetter() } || !password.any { it.isDigit() } ->
-                "La contraseña debe tener al menos una letra y un número."
-            else -> null
         }
     }
 
