@@ -111,7 +111,7 @@ enum class FiltroPaciente { NOMBRE, TELEFONO, FECHA_INICIO }
 - `AuthInterceptor` añade `Authorization: Bearer` a toda ruta protegida.
 - Si una ruta protegida responde **401**, se borra la sesión y `sesionExpirada` emite → `MainActivity` navega al login. En `/users/login`, un 401 es "credenciales incorrectas" y **no** cierra sesión.
 - Al arrancar, si hay token vigente se entra directo a Home.
-- Cerrar sesión = `repository.cerrarSesion()` (borrar el token; la API no tiene logout).
+- Cerrar sesión = `repository.cerrarSesion()` (borrar el token; la API no tiene logout). El botón está en Mi cuenta (`CuentaScreen`, `CuentaViewModel`).
 
 ---
 
@@ -179,7 +179,12 @@ Login → Home (lista de pacientes paginada + buscador)
                       ├── Tab 1: Control Clínico (lista + filtro por fechas + ModalBottomSheet)
                       └── Tab 2: Récord de Medidas (lista + filtro por fechas + ModalBottomSheet)
 Register (desde Login) → vuelve a Login con aviso de "cuenta pendiente"
+Home (avatar del header) → Mi cuenta
+             ├── Datos de la cuenta (refrescados con GET /users/me)
+             ├── Solicitudes de cuenta (solo admin/dev): aprobar / rechazar
+             └── Cerrar sesión → Login sin historial
 ```
+- El avatar de Home muestra un globo rojo con el número de cuentas pendientes (solo admin/dev).
 
 ### Búsquedas
 - **Home:** solo los filtros que ofrece la API, uno a la vez: nombre (parcial), teléfono (parcial, solo dígitos) y fecha de inicio (un día). Búsqueda con espera de 400 ms; scroll infinito de 20 en 20.
@@ -216,9 +221,9 @@ Login con cuenta pendiente o rechazada → 403 con mensaje de la API
 
 ## Features pendientes (no iniciar sin confirmar con Joaco)
 
-- [ ] Probar en emulador las fases de integración con la API nueva (sesión, pacientes, controles, medidas)
-- [ ] Panel de notificaciones admin (aprobación de cuentas) — el repositorio ya tiene `getSolicitudesPendientes`, `aprobarUsuario`, `rechazarUsuario`
-- [ ] Botón de cerrar sesión en la UI (la lógica ya existe)
+- [ ] Probar en emulador las fases de integración con la API nueva (sesión, pacientes, controles, medidas, cuenta)
+- [x] Panel de cuenta con solicitudes de admin (aprobar / rechazar) y globo de pendientes en Home
+- [x] Botón de cerrar sesión (en Mi cuenta)
 - [ ] Cambio de contraseña (guardar el nuevo token de `session`; un 401 por `passwordActual` incorrecta no debe cerrar sesión)
 - [ ] Fix definitivo de `ModalBottomSheet`
 - [ ] URL de producción cuando se despliegue
