@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo oscuro de Android: la ventana arranca oscura (sin destello blanco al abrir) -->
+    <style name="Theme.SaberComerAndroidApp" parent="android:Theme.Material.NoActionBar" />
+</resources>

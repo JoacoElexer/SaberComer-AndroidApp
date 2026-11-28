@@ -1,58 +1,65 @@
 package vrz.JoacoVrz.sabercomer_androidapp.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+
+// Esquemas de Material3 armados con la paleta de la app (los componentes que no tienen
+// colores explícitos, como partes del DatePicker o el Slider, también siguen el modo).
+// NO se usa dynamicColor: los colores de marca no deben cambiar según el fondo de pantalla.
+private val LightColorScheme = lightColorScheme(
+    primary = ColoresClaros.primario,
+    onPrimary = ColoresClaros.sobrePrimario,
+    secondary = ColoresClaros.encabezadoFin,
+    background = ColoresClaros.fondo,
+    onBackground = ColoresClaros.texto,
+    surface = ColoresClaros.superficie,
+    onSurface = ColoresClaros.texto,
+    surfaceVariant = ColoresClaros.divisor,
+    onSurfaceVariant = ColoresClaros.textoSecundario,
+    surfaceContainerHigh = ColoresClaros.superficie,
+    surfaceContainerLow = ColoresClaros.superficie,
+    outline = ColoresClaros.borde,
+    outlineVariant = ColoresClaros.divisor,
+    error = ColoresClaros.peligro
+)
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = ColoresOscuros.primario,
+    onPrimary = ColoresOscuros.sobrePrimario,
+    secondary = ColoresOscuros.encabezadoFin,
+    background = ColoresOscuros.fondo,
+    onBackground = ColoresOscuros.texto,
+    surface = ColoresOscuros.superficie,
+    onSurface = ColoresOscuros.texto,
+    surfaceVariant = ColoresOscuros.divisor,
+    onSurfaceVariant = ColoresOscuros.textoSecundario,
+    surfaceContainerHigh = ColoresOscuros.superficie,
+    surfaceContainerLow = ColoresOscuros.superficie,
+    outline = ColoresOscuros.borde,
+    outlineVariant = ColoresOscuros.divisor,
+    error = ColoresOscuros.peligro
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
-
+/**
+ * Tema de la app: sigue el modo claro u oscuro de Android.
+ */
 @Composable
 fun SaberComerAndroidAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false, // Esto desactiva el modo dinamico de colores (oscuro y claro)
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val colores = if (darkTheme) ColoresOscuros else ColoresClaros
+    val esquema = if (darkTheme) DarkColorScheme else LightColorScheme
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    CompositionLocalProvider(LocalColoresApp provides colores) {
+        MaterialTheme(
+            colorScheme = esquema,
+            typography = Typography,
+            content = content
+        )
     }
-
-    MaterialTheme(
-        colorScheme = LightColorScheme, //Usar ColorScheme si se usa DynamicColor
-        typography = Typography,
-        content = content
-    )
 }
