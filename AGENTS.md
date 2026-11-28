@@ -1,6 +1,6 @@
 # AGENTS.md — SaberComer
 
-Contexto de proyecto para agentes de IA (Claude, Copilot, Cursor, etc.).
+Contexto de proyecto para agentes de IA.
 Leer este archivo al inicio de cualquier sesión antes de sugerir cambios.
 
 ---
@@ -14,26 +14,36 @@ Tres componentes: API Node.js, app Android Kotlin/Compose, portal web React/Astr
 
 ## Reglas de trabajo
 
-- **Leer el código real antes de sugerir cambios.** Joaco comparte los archivos actuales al inicio de cada sesión. No asumir estructuras del contexto de entrenamiento.
+- **Leer el código real antes de sugerir cambios.** No asumir estructuras del contexto de entrenamiento.
 - **Diagnosticar antes de proponer.** Si hay un bug, identificar la causa raíz antes de escribir código.
-- **Git como red de seguridad.** Joaco usa `git restore .` cuando un enfoque falla. No acumular cambios sin confirmar que el anterior funcionó.
+- **Git como red de seguridad.** Joaco usa `git restore .` cuando un enfoque falla. No acumular cambios sin confirmar que el anterior funcionó; un commit por fase.
 - **Reemplazos completos, no diffs parciales.** Entregar archivos completos listos para copiar/pegar.
 - **Foco secuencial.** Resolver bloqueadores antes de avanzar a nuevas features.
 - **Idioma del código:** español para nombres de variables, comentarios y mensajes de usuario. Inglés para nombres de paquetes y convenciones Android/Node.
+- **Sin atribución de IA en el repo.** Nada de líneas `Co-Authored-By`, "Generated with…" ni menciones a asistentes de IA en commits, PRs, comentarios o archivos.
 
 ---
 
 ## Stack
 
-### API (`SaberComer-API`, rama: `production`)
+### API (`SaberComer-API`)
 ```
-Node.js + Express
-MongoDB Atlas + Mongoose
-bcrypt (PIN hashing)
-JWT (autenticación)
-swagger-jsdoc + swagger-ui-express
-Desplegado en Render
+Node.js + Express 5
+PostgreSQL (Aiven) + Prisma 7
+Contraseñas con bcrypt (política: 8+ caracteres, al menos una letra y un número, máx. 72 bytes)
+JWT RS256 en "Authorization: Bearer <token>" (dura 7 días, sin refresh ni logout)
+helmet, límites de peticiones (general, login y registro), body máx. 100 kb
+Desplegada en Render (plan gratuito: se duerme tras ~15 min, la primera petición tarda hasta ~60 s)
 ```
+
+> La referencia completa de la API (rutas, modelos, códigos, fechas) está en `apicontext.md`.
+> Si algo no coincide con lo que responde la API, manda la API.
+
+| Entorno | URL |
+|---|---|
+| Local | `http://localhost:3010` (desde el emulador: `http://10.0.2.2:3010/`) |
+| Develop (Render) | `https://sabercomer-api-develop.onrender.com/` |
+| Producción | Aún no desplegada con la versión nueva |
 
 ### Android (`SaberComer-AndroidApp`, rama: `main`)
 ```
@@ -43,43 +53,65 @@ StateFlow para estado de UI
 Material3 (LightColorScheme forzado — NO dynamic color)
 Navigation Compose (NavHost)
 Gson para serialización JSON
-OkHttp con logging interceptor
+OkHttp con AuthInterceptor + logging interceptor (BODY solo en debug)
 ```
 
 ---
 
-## Modelos Mongoose (API)
+## Configuración de la URL (Android)
 
-```javascript
-// AppUser
-{ usuario, correo, pin (bcrypt), role: { rol: "dev"|"admin"|"user" },
-  estado: "pendiente"|"activo"|"rechazado", protegido: Boolean }
+La URL **no** va escrita en el código. Sale de `BuildConfig.API_BASE_URL`, definida en `app/build.gradle.kts`:
 
-// FichaPaciente
-{ id (string custom "N-1234"), nombre, telefono, fechaNacimiento, fechaInicio,
-  direccion, ciudad, ocupacion, ahf, apnp, app, ago, cdp, notasAdicionales }
+- `debug`: `api.url` de `local.properties` si existe; si no, develop.
+- `release`: por ahora también develop (TODO: cambiar cuando exista producción).
 
-// ControlClinico
-{ id (ref FichaPaciente.id), fecha, peso, tx, guia, observaciones,
-  calificacion (1-10), opcionesControl: { mesoterapia, acupuntura, ejercicios, agua } }
-
-// RecordMedidas
-{ id (ref FichaPaciente.id), fecha, medidas: { busto, abdomenAlto, ombligo, cadera },
-  observaciones }
+```properties
+# local.properties (no se sube a git) — para usar la API local desde el emulador
+api.url=http://10.0.2.2:3010/
 ```
-
-> ⚠️ El campo `id` en `ControlClinico` y `RecordMedidas` es una FK lógica al `id` de `FichaPaciente`, no el `_id` de MongoDB.
 
 ---
 
-## Modelos Kotlin (Android)
+## Arquitectura de datos (Android): DTOs + mappers
 
+La API responde con modelos **planos**; la app usa modelos con secciones. Se separan así:
+
+```
+BackEnd/dto/       → copian exactamente el JSON de la API (UsuarioDto, PacienteDto,
+                     ControlClinicoDto, RecordMedidasDto, PaginaDto<T>, *RequestDto)
+BackEnd/mappers/   → convierten DTO ↔ modelo (aUsuario(), aPaciente(), aControlClinico(),
+                     aRecordMedidas(), aRequestDto())
+FrontEnd/models/   → lo que usan ViewModels y pantallas
+```
+
+- Las pantallas **nunca** usan DTOs directamente; el repositorio convierte.
+- El body de POST/PATCH siempre se arma con un `*RequestDto` plano. La API responde **400** si recibe objetos anidados, arrays o campos desconocidos (como `_id`).
+- Gson omite los `null`: en un PATCH, un campo `null` significa "no cambiar".
+
+### Modelos de la app
 ```kotlin
-data class Usuario(mongoId, usuario, correo, role: UserRole?, estado)
-data class Paciente(id, nombre, telefono, fechaNacimiento, fechaInicio, ...)
-data class ControlClinico(mongoId, id, fecha, peso, tx, guia, observaciones, calificacion, opcionesControl)
-data class RecordMedidas(mongoId, id, fecha, medidas: MedidasCorporales?, observaciones)
+data class Usuario(id, usuario, correo, rol: String, estado: String, protegido: Boolean)
+data class Paciente(id, nombre, telefono, fechaNacimiento, fechaInicio, direccion, ciudad,
+                    ocupacion, ahf, apnp, app, ago, cdp, notasAdicionales)
+data class ControlClinico(id, pacienteId, fecha, peso, tx, guia, observaciones,
+                          calificacion, opcionesControl)
+data class RecordMedidas(id, pacienteId, fecha, medidas: MedidasCorporales?, observaciones)
+data class Pagina<T>(elementos, pagina, totalPaginas, total)
+data class RangoFechas(desde: LocalDate, hasta: LocalDate)
+enum class FiltroPaciente { NOMBRE, TELEFONO, FECHA_INICIO }
 ```
+
+> Todos los ids son **UUID**. En `ControlClinico` y `RecordMedidas`, `id` es el del registro y `pacienteId` es el de la ficha.
+
+---
+
+## Sesión y autenticación (Android)
+
+- `SessionManager` (singleton, SharedPreferences) guarda `token`, `expiresAt` y el `Usuario`.
+- `AuthInterceptor` añade `Authorization: Bearer` a toda ruta protegida.
+- Si una ruta protegida responde **401**, se borra la sesión y `sesionExpirada` emite → `MainActivity` navega al login. En `/users/login`, un 401 es "credenciales incorrectas" y **no** cierra sesión.
+- Al arrancar, si hay token vigente se entra directo a Home.
+- Cerrar sesión = `repository.cerrarSesion()` (borrar el token; la API no tiene logout).
 
 ---
 
@@ -107,27 +139,32 @@ var navegarAlCerrar by remember { mutableStateOf(false) }
 if (navegarAlCerrar) navController.popBackStack()
 ```
 
-### safeApiCall en Repository
+### Repository
 ```kotlin
-// 404 en listas = lista vacía, no error
-if (response.code() == 404 && defaultIfNull != null) {
-    return Resource.Success(defaultIfNull)
-}
-// Extrae "message" del JSON de error
+safeApiCall { api.algo() }            // Resource<DTO>; en error usa el "message" de la API
+    .mapear { it.aModelo() }          // Resource<DTO> → Resource<Modelo>
+borrar { api.deleteAlgo(id) }         // DELETE → Resource<Boolean>
+obtenerTodasLasPaginas(pedir, transformar)  // junta todas las páginas de un historial
 ```
+- **Listas paginadas:** `{ data, page, limit, total, totalPages }`. Una lista vacía responde **200** con `data: []`.
+- **Un 404 es un error real** (por ejemplo, la ficha no existe). Ya no se usa "404 = lista vacía".
 
-### Formateo de fechas
+### Fechas
+La clínica trabaja en `America/Mexico_City` (`DateUtils.ZONA_CLINICA`). La API responde ISO en UTC.
 ```kotlin
-DateUtils.formatearFecha(isoString)      // "15 de enero de 2026"
-DateUtils.formatearFechaCorta(isoString) // "15/01/2026"
-// Maneja tanto ISO 8601 completo como "yyyy-MM-dd"
+DateUtils.formatearFecha(iso)        // "15 de enero de 2026" (en hora de México)
+DateUtils.formatearFechaCorta(iso)   // "15/01/2026"
+DateUtils.isoAFechaLocal(iso)        // "2026-01-15" para mostrar/editar/enviar
+DateUtils.formatearRango(desde, hasta)
 ```
+- **Al enviar** una fecha de calendario: `"AAAA-MM-DD"` tal cual. Nunca convertirla antes a ISO/UTC (puede cambiar el día).
+- **Nunca** cortar el ISO con `substring(0, 10)`: un registro de la noche quedaría con el día siguiente.
 
 ### Tema
 ```kotlin
 // Theme.kt — siempre LightColorScheme, ignorar modo oscuro del sistema
 MaterialTheme(colorScheme = LightColorScheme, ...)
-// Componentes con colores explícitos: Card, Switch, OutlinedTextField
+// Componentes con colores explícitos: Card, Switch, OutlinedTextField, FilterChip, DatePicker
 ```
 
 ---
@@ -135,14 +172,18 @@ MaterialTheme(colorScheme = LightColorScheme, ...)
 ## Estructura de navegación Android
 
 ```
-Login → Home (lista pacientes)
+Login → Home (lista de pacientes paginada + buscador)
              ├── CrearPaciente
              └── DetallePaciente (3 tabs)
                       ├── Tab 0: Ficha (editable)
-                      ├── Tab 1: Control Clínico (lista + ModalBottomSheet)
-                      └── Tab 2: Récord de Medidas (lista + ModalBottomSheet)
-Register (desde Login)
+                      ├── Tab 1: Control Clínico (lista + filtro por fechas + ModalBottomSheet)
+                      └── Tab 2: Récord de Medidas (lista + filtro por fechas + ModalBottomSheet)
+Register (desde Login) → vuelve a Login con aviso de "cuenta pendiente"
 ```
+
+### Búsquedas
+- **Home:** solo los filtros que ofrece la API, uno a la vez: nombre (parcial), teléfono (parcial, solo dígitos) y fecha de inicio (un día). Búsqueda con espera de 400 ms; scroll infinito de 20 en 20.
+- **Controles y medidas:** la API no tiene ruta "paciente + fecha" (`/date/:fecha` es de **todos** los pacientes). Se descarga el historial completo con `/paciente/{idFicha}` y se filtra **en el teléfono** por `RangoFechas` (un solo día = mismo inicio y fin).
 
 ---
 
@@ -151,7 +192,7 @@ Register (desde Login)
 ### ModalBottomSheet — cierre inesperado ⚠️
 - **Síntoma:** El sheet se cierra al presionar atrás o al cerrar el teclado.
 - **Intentos fallidos:** `BackHandler` fuera del sheet, `BackHandler` dentro del contenido, `confirmValueChange = { false }` (congela la app), `SoftwareKeyboardController.hide()`.
-- **Estado:** Sin resolver. Joaco revirtió al último commit con `git restore .`.
+- **Estado:** Sin resolver.
 - **No volver a sugerir** los enfoques ya intentados sin nueva evidencia.
 
 ---
@@ -160,27 +201,29 @@ Register (desde Login)
 
 | Rol | Descripción |
 |---|---|
-| `dev` | Cuenta única, protegida, creada directamente en BD (`protegido: true`). No aparece en el selector de registro. No se puede eliminar. |
-| `admin` | Puede aprobar/rechazar cuentas pendientes. |
+| `dev` | Cuenta única, protegida (`protegido: true`), creada con el seed de la API. No aparece en el registro. No se puede eliminar. |
+| `admin` | Puede aprobar/rechazar cuentas pendientes, cambiar roles (sin asignar `dev`), restablecer contraseñas y eliminar usuarios. |
 | `user` | Nutriólogo estándar, acceso a pacientes. |
 
 ## Flujo de cuentas
 ```
-Registro → estado: "pendiente" → Admin aprueba → estado: "activo"
-Login bloqueado si estado != "activo"
+Registro público → siempre rol "user", estado "pendiente" → Admin aprueba → estado "activo"
+Login con cuenta pendiente o rechazada → 403 con mensaje de la API
 ```
+- El registro de la app **no** tiene selector de rol: la API responde 403 si un registro público envía un rol distinto de `user`.
 
 ---
 
 ## Features pendientes (no iniciar sin confirmar con Joaco)
 
-- [ ] Panel de notificaciones admin (aprobación de cuentas)
-- [ ] Barra de búsqueda en `HomeScreen`
+- [ ] Probar en emulador las fases de integración con la API nueva (sesión, pacientes, controles, medidas)
+- [ ] Panel de notificaciones admin (aprobación de cuentas) — el repositorio ya tiene `getSolicitudesPendientes`, `aprobarUsuario`, `rechazarUsuario`
+- [ ] Botón de cerrar sesión en la UI (la lógica ya existe)
+- [ ] Cambio de contraseña (guardar el nuevo token de `session`; un 401 por `passwordActual` incorrecta no debe cerrar sesión)
 - [ ] Fix definitivo de `ModalBottomSheet`
-- [ ] Logout y manejo de 401
-- [ ] Migración MongoDB → PostgreSQL (Aiven + Prisma/TypeORM)
+- [ ] URL de producción cuando se despliegue
 - [ ] Portal web React/Astro
-- [ ] Modo offline (Room DB)
+- [ ] Modo offline (Room DB; el JWT se puede verificar sin conexión con `GET /users/public-key`)
 
 ---
 
@@ -188,7 +231,9 @@ Login bloqueado si estado != "activo"
 
 - ❌ No sugerir `confirmValueChange = { false }` en `ModalBottomSheet` — congela la app.
 - ❌ No usar `dynamicColor = true` — rompe el tema en Android 12+.
-- ❌ No eliminar los archivos Mongoose existentes durante la migración a PostgreSQL.
-- ❌ No agregar el rol `dev` al selector de registro en la app.
+- ❌ No agregar el rol `dev` (ni ningún selector de rol) al registro de la app.
+- ❌ No escribir la URL de la API en el código: usar `BuildConfig.API_BASE_URL`.
+- ❌ No enviar objetos anidados ni campos que la API no conoce: usar los `*RequestDto` planos.
+- ❌ No usar DTOs en las pantallas ni modelos de la app en `ApiService`.
 - ❌ No envolver respuestas en diffs parciales — entregar archivos completos.
-- ❌ No asumir que el JWT está implementado — el login devuelve el objeto usuario directamente, sin token por ahora.
+- ❌ No agregar atribución de IA en commits, PRs ni archivos.
