@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,7 +27,7 @@ fun FullScreenLoader(isLoading: Boolean) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .background(Color.White, shape = MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.coloresApp.fondo, shape = MaterialTheme.shapes.medium)
                     .fillMaxSize(fraction = 0.2f) // Un pequeño cuadro blanco
             ) {
                 CircularProgressIndicator()

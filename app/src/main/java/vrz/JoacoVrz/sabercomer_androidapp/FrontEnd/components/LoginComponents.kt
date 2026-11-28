@@ -1,5 +1,7 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +27,7 @@ fun InputComponent(text: String, placeholder: String, t: String, onValueChange: 
             .width(300.dp)
             .height(80.dp)
             .background(
-                color = Color(0xFFF5F5F5),
+                color = MaterialTheme.coloresApp.campoAcceso,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(horizontal = 16.dp),
@@ -43,12 +45,12 @@ fun InputComponent(text: String, placeholder: String, t: String, onValueChange: 
                 .fillMaxWidth()
                 .padding(top = 20.dp),
             singleLine = true,
-            textStyle = TextStyle(color = Color.Black),
+            textStyle = TextStyle(color = MaterialTheme.coloresApp.textoCampoAcceso),
             decorationBox = { innerTextField ->
                 if (t.isEmpty()) {
                     Text(
                         text = placeholder,
-                        color = Color.LightGray,
+                        color = MaterialTheme.coloresApp.textoSecundario,
                         fontSize = 16.sp
                     )
                 }
@@ -65,7 +67,7 @@ fun PwInputComponent(text: String, t: String, onValueChange: (String) -> Unit){
             .width(300.dp)
             .height(80.dp)
             .background(
-                color = Color(0xFFF5F5F5),
+                color = MaterialTheme.coloresApp.campoAcceso,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(horizontal = 16.dp),
@@ -83,13 +85,13 @@ fun PwInputComponent(text: String, t: String, onValueChange: (String) -> Unit){
                 .fillMaxWidth()
                 .padding(top = 20.dp),
             singleLine = true,
-            textStyle = TextStyle(color = Color.Black),
+            textStyle = TextStyle(color = MaterialTheme.coloresApp.textoCampoAcceso),
             visualTransformation = PasswordVisualTransformation(),
             decorationBox = { innerTextField ->
                 if (t.isEmpty()) {
                     Text(
                         text = t,
-                        color = Color.LightGray,
+                        color = MaterialTheme.coloresApp.textoSecundario,
                         fontSize = 16.sp
                     )
                 }

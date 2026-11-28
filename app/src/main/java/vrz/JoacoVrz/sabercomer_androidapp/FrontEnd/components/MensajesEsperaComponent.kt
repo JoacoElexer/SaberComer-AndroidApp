@@ -1,5 +1,7 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -44,7 +46,7 @@ private val MENSAJES_ESPERA = listOf(
 fun MensajesDeEspera(
     activo: Boolean,
     modifier: Modifier = Modifier,
-    color: Color = Color.Gray
+    color: Color = MaterialTheme.coloresApp.textoSecundario
 ) {
     var mensaje by remember { mutableStateOf<String?>(null) }
 

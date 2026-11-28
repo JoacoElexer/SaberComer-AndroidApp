@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -27,21 +28,21 @@ fun AvisoDialog(
             Icon(
                 imageVector = if (esError) Icons.Default.Error else Icons.Default.CheckCircle,
                 contentDescription = null,
-                tint = if (esError) Color.Red else Color(0xFF006192)
+                tint = if (esError) MaterialTheme.coloresApp.peligro else MaterialTheme.coloresApp.primario
             )
         },
         title = {
-            Text(text = titulo, style = MaterialTheme.typography.headlineSmall, color = Color.Black)
+            Text(text = titulo, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.coloresApp.texto)
         },
         text = {
-            Text(text = mensaje, style = MaterialTheme.typography.bodyMedium, color = Color.Black)
+            Text(text = mensaje, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.coloresApp.texto)
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Aceptar", color = Color(0xFF006192), fontWeight = FontWeight.Bold)
+                Text("Aceptar", color = MaterialTheme.coloresApp.primario, fontWeight = FontWeight.Bold)
             }
         },
         shape = RoundedCornerShape(28.dp),
-        containerColor = Color.White
+        containerColor = MaterialTheme.coloresApp.superficie
     )
 }

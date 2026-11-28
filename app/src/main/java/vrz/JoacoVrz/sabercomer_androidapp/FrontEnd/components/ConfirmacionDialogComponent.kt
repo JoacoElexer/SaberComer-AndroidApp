@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -30,29 +31,29 @@ fun ConfirmacionDialog(
             Icon(
                 imageVector = icono,
                 contentDescription = null,
-                tint = Color.Red
+                tint = MaterialTheme.coloresApp.peligro
             )
         },
         title = {
-            Text(text = titulo, style = MaterialTheme.typography.headlineSmall, color = Color.Black)
+            Text(text = titulo, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.coloresApp.texto)
         },
         text = {
-            Text(text = mensaje, style = MaterialTheme.typography.bodyMedium, color = Color.Black)
+            Text(text = mensaje, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.coloresApp.texto)
         },
         confirmButton = {
             TextButton(
                 onClick = onConfirmar,
-                colors = ButtonDefaults.textButtonColors(contentColor = Color.Red)
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.coloresApp.peligro)
             ) {
                 Text(textoConfirmar, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onCancelar) {
-                Text("Cancelar", color = Color(0xFF006192), fontWeight = FontWeight.Bold)
+                Text("Cancelar", color = MaterialTheme.coloresApp.primario, fontWeight = FontWeight.Bold)
             }
         },
         shape = RoundedCornerShape(28.dp),
-        containerColor = Color.White
+        containerColor = MaterialTheme.coloresApp.superficie
     )
 }

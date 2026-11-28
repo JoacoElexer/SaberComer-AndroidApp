@@ -1,5 +1,7 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
 import java.time.LocalDate
 
-private val ColorPrimario = Color(0xFF006192)
 
 /**
  * Calendario de un solo día.
@@ -55,11 +56,11 @@ fun SelectorFecha(
         }
     )
     val colores = DatePickerDefaults.colors(
-        containerColor = Color.White,
-        selectedDayContainerColor = ColorPrimario,
-        selectedYearContainerColor = ColorPrimario,
-        todayDateBorderColor = ColorPrimario,
-        todayContentColor = ColorPrimario
+        containerColor = MaterialTheme.coloresApp.superficie,
+        selectedDayContainerColor = MaterialTheme.coloresApp.primario,
+        selectedYearContainerColor = MaterialTheme.coloresApp.primario,
+        todayDateBorderColor = MaterialTheme.coloresApp.primario,
+        todayContentColor = MaterialTheme.coloresApp.primario
     )
 
     DatePickerDialog(
@@ -70,10 +71,10 @@ fun SelectorFecha(
                 onClick = {
                     estado.selectedDateMillis?.let { onConfirmar(DateUtils.millisDatePickerAFecha(it)) }
                 }
-            ) { Text("Aceptar", color = ColorPrimario) }
+            ) { Text("Aceptar", color = MaterialTheme.coloresApp.primario) }
         },
         dismissButton = {
-            TextButton(onClick = onCancelar) { Text("Cancelar", color = Color.Gray) }
+            TextButton(onClick = onCancelar) { Text("Cancelar", color = MaterialTheme.coloresApp.textoSecundario) }
         },
         colors = colores
     ) {
@@ -114,18 +115,18 @@ fun CampoFecha(
             supportingText = error?.let { { Text(it) } },
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                errorContainerColor = Color.White,
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
-                errorTextColor = Color.Black,
-                focusedLabelColor = ColorPrimario,
-                unfocusedLabelColor = Color.Gray,
-                focusedBorderColor = ColorPrimario,
-                unfocusedBorderColor = Color.LightGray,
-                focusedTrailingIconColor = ColorPrimario,
-                unfocusedTrailingIconColor = ColorPrimario
+                focusedContainerColor = MaterialTheme.coloresApp.superficie,
+                unfocusedContainerColor = MaterialTheme.coloresApp.superficie,
+                errorContainerColor = MaterialTheme.coloresApp.superficie,
+                focusedTextColor = MaterialTheme.coloresApp.texto,
+                unfocusedTextColor = MaterialTheme.coloresApp.texto,
+                errorTextColor = MaterialTheme.coloresApp.texto,
+                focusedLabelColor = MaterialTheme.coloresApp.primario,
+                unfocusedLabelColor = MaterialTheme.coloresApp.textoSecundario,
+                focusedBorderColor = MaterialTheme.coloresApp.primario,
+                unfocusedBorderColor = MaterialTheme.coloresApp.borde,
+                focusedTrailingIconColor = MaterialTheme.coloresApp.primario,
+                unfocusedTrailingIconColor = MaterialTheme.coloresApp.primario
             )
         )
         // Capa transparente: todo el campo abre el calendario (no se escribe a mano)

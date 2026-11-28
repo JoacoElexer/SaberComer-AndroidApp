@@ -1,5 +1,7 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,7 +40,7 @@ fun patientCard(nombre: String, telefono: String, onDetalleClick: () -> Unit, on
             .clickable(onClick = onDetalleClick),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         shape = RoundedCornerShape(15.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.coloresApp.superficie),
     ){
         Row (
             modifier = Modifier
@@ -48,6 +51,7 @@ fun patientCard(nombre: String, telefono: String, onDetalleClick: () -> Unit, on
             Image(
                 painter = painterResource(id = R.drawable.black_user_circle_fill),
                 contentDescription = null,
+                colorFilter = ColorFilter.tint(MaterialTheme.coloresApp.texto),
                 modifier = Modifier.size(45.dp).padding(end = 10.dp)
             )
             Column (
@@ -57,7 +61,7 @@ fun patientCard(nombre: String, telefono: String, onDetalleClick: () -> Unit, on
                     Text(
                         nombre,
                         fontSize = 18.sp,
-                        color = Color.Black,
+                        color = MaterialTheme.coloresApp.texto,
                         fontWeight = FontWeight.Bold,
                     )
                 Row(
@@ -66,11 +70,12 @@ fun patientCard(nombre: String, telefono: String, onDetalleClick: () -> Unit, on
                     Image(
                         painter = painterResource(id = R.drawable.phone_light),
                         contentDescription = null,
+                        colorFilter = ColorFilter.tint(MaterialTheme.coloresApp.textoSecundario),
                     )
                     Text(
                         telefono,
                         fontSize = 14.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.coloresApp.textoSecundario
                     )
                 }
             }
@@ -81,6 +86,7 @@ fun patientCard(nombre: String, telefono: String, onDetalleClick: () -> Unit, on
                 Image(
                     painter = painterResource(id = R.drawable.trash_light),
                     contentDescription = "Eliminar paciente",
+                    colorFilter = ColorFilter.tint(MaterialTheme.coloresApp.textoSecundario),
                     modifier = Modifier.size(30.dp)
                 )
             }

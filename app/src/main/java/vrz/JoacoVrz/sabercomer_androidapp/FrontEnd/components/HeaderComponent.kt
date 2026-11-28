@@ -1,5 +1,7 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
@@ -64,7 +66,7 @@ fun HeaderComponent(
             BadgedBox(
                 badge = {
                     if (notificaciones > 0) {
-                        Badge(containerColor = Color(0xFFD32F2F), contentColor = Color.White) {
+                        Badge(containerColor = MaterialTheme.coloresApp.peligro, contentColor = Color.White) {
                             Text(if (notificaciones > 99) "99+" else notificaciones.toString())
                         }
                     }

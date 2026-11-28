@@ -1,5 +1,7 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +34,6 @@ import androidx.compose.ui.unit.sp
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RangoFechas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
 
-private val ColorPrimario = Color(0xFF006192)
 
 /**
  * Barra sobre la lista de un historial: botón para filtrar por fecha
@@ -62,9 +63,9 @@ fun BarraFiltroFechas(
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
                 },
                 colors = AssistChipDefaults.assistChipColors(
-                    containerColor = Color.White,
-                    labelColor = ColorPrimario,
-                    leadingIconContentColor = ColorPrimario
+                    containerColor = MaterialTheme.coloresApp.superficie,
+                    labelColor = MaterialTheme.coloresApp.primario,
+                    leadingIconContentColor = MaterialTheme.coloresApp.primario
                 )
             )
         } else {
@@ -87,7 +88,7 @@ fun BarraFiltroFechas(
                     )
                 },
                 colors = InputChipDefaults.inputChipColors(
-                    selectedContainerColor = ColorPrimario,
+                    selectedContainerColor = MaterialTheme.coloresApp.primario,
                     selectedLabelColor = Color.White,
                     selectedLeadingIconColor = Color.White,
                     selectedTrailingIconColor = Color.White
@@ -99,7 +100,7 @@ fun BarraFiltroFechas(
 
         Text(
             text = if (rango == null) "$total $nombreRegistros" else "$visibles de $total $nombreRegistros",
-            color = Color.Gray,
+            color = MaterialTheme.coloresApp.textoSecundario,
             fontSize = 12.sp
         )
     }
@@ -122,11 +123,11 @@ private fun EncabezadoRango(inicioMillis: Long?, finMillis: Long?) {
 @Composable
 private fun ExtremoRango(etiqueta: String, millis: Long?) {
     Column {
-        Text(etiqueta, fontSize = 12.sp, color = Color.Gray)
+        Text(etiqueta, fontSize = 12.sp, color = MaterialTheme.coloresApp.textoSecundario)
         Text(
             text = millis?.let { DateUtils.formatearRango(DateUtils.millisDatePickerAFecha(it), DateUtils.millisDatePickerAFecha(it)) } ?: "—",
             fontSize = 20.sp,
-            color = Color.Black
+            color = MaterialTheme.coloresApp.texto
         )
     }
 }
@@ -147,11 +148,11 @@ fun SelectorRangoFechas(
         initialSelectedEndDateMillis = rangoInicial?.hasta?.let { DateUtils.fechaAMillisDatePicker(it) }
     )
     val colores = DatePickerDefaults.colors(
-        containerColor = Color.White,
-        selectedDayContainerColor = ColorPrimario,
-        dayInSelectionRangeContainerColor = ColorPrimario.copy(alpha = 0.15f),
-        todayDateBorderColor = ColorPrimario,
-        todayContentColor = ColorPrimario
+        containerColor = MaterialTheme.coloresApp.superficie,
+        selectedDayContainerColor = MaterialTheme.coloresApp.primario,
+        dayInSelectionRangeContainerColor = MaterialTheme.coloresApp.primario.copy(alpha = 0.15f),
+        todayDateBorderColor = MaterialTheme.coloresApp.primario,
+        todayContentColor = MaterialTheme.coloresApp.primario
     )
 
     DatePickerDialog(
@@ -170,10 +171,10 @@ fun SelectorRangoFechas(
                         )
                     )
                 }
-            ) { Text("Aceptar", color = ColorPrimario) }
+            ) { Text("Aceptar", color = MaterialTheme.coloresApp.primario) }
         },
         dismissButton = {
-            TextButton(onClick = onCancelar) { Text("Cancelar", color = Color.Gray) }
+            TextButton(onClick = onCancelar) { Text("Cancelar", color = MaterialTheme.coloresApp.textoSecundario) }
         },
         colors = colores
     ) {
