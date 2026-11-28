@@ -11,6 +11,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +26,7 @@ import androidx.navigation.navArgument
 import retrofit2.create
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.ApiService
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.RetrofitClient
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.SessionManager
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.navigation.Screen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.repository.SaberComerRepository
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.ControlClinicoViewModel
@@ -48,17 +50,36 @@ import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.SaberComerAndroidAppTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val apiService = RetrofitClient.instance.create(ApiService::class.java)
-        val repo = SaberComerRepository(apiService)
+        val sessionManager = SessionManager.obtener(applicationContext)
+        val apiService = RetrofitClient.obtenerApiService(sessionManager)
+        val repo = SaberComerRepository(apiService, sessionManager)
         val factory: ViewModelProvider.Factory = SaberComerViewModelFactory(repo)
         enableEdgeToEdge()
         setContent {
             SaberComerAndroidAppTheme {
                 val navController = rememberNavController()
 
+                // Si hay un token guardado y vigente, se entra directo a Home
+                val destinoInicial = if (sessionManager.haySesionActiva()) {
+                    Screen.Home.route
+                } else {
+                    Screen.Login.route
+                }
+
+                // Si la API responde 401 (token caducado, contraseña cambiada o cuenta
+                // desactivada), el interceptor borra la sesión y aquí volvemos al login
+                LaunchedEffect(Unit) {
+                    sessionManager.sesionExpirada.collect {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                }
+
                 NavHost(
                     navController = navController,
-                    startDestination = Screen.Login.route,
+                    startDestination = destinoInicial,
                     // Animaciones globales (Slide lateral)
                 ) {
                     // 1. PANTALLA LOGIN
@@ -80,10 +101,9 @@ class MainActivity : ComponentActivity() {
                         RegisterScreen(
                             viewModel = viewModel(factory = factory),
                             navController = navController,
+                            // La cuenta queda pendiente de aprobación: se vuelve al login
                             onRegisterSuccess = {
-                                navController.navigate(Screen.Home.route) {
-                                    popUpTo(Screen.Registro.route) { inclusive = true }
-                                }
+                                navController.popBackStack()
                             }
                         )
                     }

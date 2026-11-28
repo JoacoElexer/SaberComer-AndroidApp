@@ -51,9 +51,8 @@ fun RegisterScreen(
 
     var usuario by remember { mutableStateOf("") }
     var correo by remember { mutableStateOf("") }
-    var pin by remember { mutableStateOf("") }
-    var confirmarPin by remember { mutableStateOf("") }
-    var rolSeleccionado by remember { mutableStateOf("user") }
+    var password by remember { mutableStateOf("") }
+    var confirmarPassword by remember { mutableStateOf("") }
 
     var mostrarDialogo by remember { mutableStateOf(false) }
     var mensajeDialogo by remember { mutableStateOf("") }
@@ -66,7 +65,7 @@ fun RegisterScreen(
     LaunchedEffect(state) {
         when (state) {
             is RegisterViewModel.RegisterState.Success -> {
-                mensajeDialogo = "Usuario registrado correctamente."
+                mensajeDialogo = "Tu cuenta se creó y está pendiente de aprobación. Podrás iniciar sesión cuando un administrador la apruebe."
                 esError = false
                 mostrarDialogo = true
             }
@@ -126,29 +125,25 @@ fun RegisterScreen(
 
             PwInputComponent(
                 text = "Contraseña",
-                t = pin,
-                onValueChange = { pin = it }
+                t = password,
+                onValueChange = { password = it }
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             PwInputComponent(
                 text = "Confirmar contraseña",
-                t = confirmarPin,
-                onValueChange = { confirmarPin = it }
+                t = confirmarPassword,
+                onValueChange = { confirmarPassword = it }
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Rol",
-                color = Color.White,
-                fontSize = 14.sp,
+                text = "Mínimo 8 caracteres, con al menos una letra y un número.",
+                color = Color.Gray,
+                fontSize = 12.sp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 4.dp, bottom = 8.dp)
-            )
-            RolSelector(
-                rolSeleccionado = rolSeleccionado,
-                onRolChange = { rolSeleccionado = it }
+                    .padding(start = 4.dp)
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -158,9 +153,8 @@ fun RegisterScreen(
                     viewModel.registrar(
                         usuario = usuario,
                         correo = correo,
-                        pin = pin,
-                        confirmarPin = confirmarPin,
-                        rol = rolSeleccionado
+                        password = password,
+                        confirmarPassword = confirmarPassword
                     )
                 },
                 modifier = Modifier
@@ -205,7 +199,7 @@ fun RegisterScreen(
         // Diálogo de aviso
         if (mostrarDialogo) {
             AvisoDialog(
-                titulo = if (esError) "Atención" else "¡Éxito!",
+                titulo = if (esError) "Atención" else "Cuenta creada",
                 mensaje = mensajeDialogo,
                 esError = esError,
                 onDismiss = {
@@ -216,43 +210,6 @@ fun RegisterScreen(
                     }
                 }
             )
-        }
-    }
-}
-
-@Composable
-private fun RolSelector(
-    rolSeleccionado: String,
-    onRolChange: (String) -> Unit
-) {
-    val roles = listOf("user", "admin", "dev")
-    val primaryColor = Color(0xFF2153A7)
-
-    Row(
-        modifier = Modifier.width(300.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        roles.forEach { rol ->
-            val seleccionado = rolSeleccionado == rol
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(50.dp))
-                    .background(
-                        if (seleccionado) primaryColor
-                        else Color(0xFF3A3A3A)
-                    )
-                    .clickable { onRolChange(rol) }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = rol.replaceFirstChar { it.uppercase() },
-                    color = if (seleccionado) Color.White else Color.Gray,
-                    fontSize = 13.sp,
-                    fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Normal
-                )
-            }
         }
     }
 }

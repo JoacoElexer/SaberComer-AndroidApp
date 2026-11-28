@@ -2,25 +2,55 @@ package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.repository
 
 import android.util.Log
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.ApiService
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.SessionManager
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.EstadoRequestDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginRequestDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.RegistroRequestDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aUsuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.LoginRequest
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Paciente
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RegistroRequest
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Resource
 import java.io.IOException
 
-class SaberComerRepository(private val api: ApiService) {
-    // ===== LOGIN ===== //
-    suspend fun login(correo: String, pin: String): Resource<Usuario> {
-        return safeApiCall {
-            api.loginUser(LoginRequest(correo, pin))
+class SaberComerRepository(
+    private val api: ApiService,
+    private val sessionManager: SessionManager
+) {
+    // ===== SESIÓN ===== //
+    suspend fun login(correo: String, password: String): Resource<Usuario> {
+        val resultado = safeApiCall {
+            api.loginUser(LoginRequestDto(correo.trim().lowercase(), password))
+        }
+        return resultado.mapear { respuesta ->
+            val usuario = respuesta.user.aUsuario()
+            sessionManager.guardarSesion(respuesta.token, respuesta.expiresAt, usuario)
+            usuario
         }
     }
 
+    fun usuarioActual(): Usuario? = sessionManager.obtenerUsuario()
+
+    fun haySesionActiva(): Boolean = sessionManager.haySesionActiva()
+
+    fun cerrarSesion() = sessionManager.cerrarSesion()
+
+    // Registro público: la cuenta queda "pendiente" hasta que un admin la apruebe
+    suspend fun registrarUsuario(usuario: String, correo: String, password: String): Resource<Usuario> {
+        return safeApiCall {
+            api.registrarUsuario(
+                RegistroRequestDto(
+                    usuario = usuario.trim(),
+                    correo = correo.trim().lowercase(),
+                    password = password
+                )
+            )
+        }.mapear { it.aUsuario() }
+    }
+
     suspend fun getUsuarioPorCorreo(correo: String): Resource<Usuario> {
-        return safeApiCall { api.getUserByEmail(correo) }
+        return safeApiCall { api.getUserByEmail(correo) }.mapear { it.aUsuario() }
     }
 
     // ===== PACIENTES ===== //
@@ -143,24 +173,40 @@ class SaberComerRepository(private val api: ApiService) {
         }
     }
 
+    // Convierte Resource<DTO> en Resource<Modelo> sin repetir el when en cada función
+    private inline fun <T, R> Resource<T>.mapear(transformar: (T) -> R): Resource<R> {
+        return when (this) {
+            is Resource.Success -> {
+                val datos = data
+                if (datos != null) Resource.Success(transformar(datos))
+                else Resource.Error("Respuesta vacía del servidor")
+            }
+            is Resource.Error -> Resource.Error(message ?: "Error desconocido")
+            is Resource.Loading -> Resource.Loading()
+        }
+    }
+
     private fun <T> handleException(e: Exception): Resource<T> {
         Log.e("REPOSITORY", "API Error: ", e)
         return when (e) {
-            is IOException -> Resource.Error("Error de conexión. Verifica tu internet.")
+            is IOException -> Resource.Error("No se pudo conectar con el servidor. Verifica tu internet; si la app no se usó en un rato, el servidor puede tardar hasta un minuto en despertar.")
             else -> Resource.Error("Error inesperado: ${e.message}")
         }
     }
 
-    suspend fun registrarUsuario(usuario: Usuario, pin: String): Resource<Usuario> {
-        return safeApiCall {
-            api.registrarUsuario(
-                RegistroRequest(
-                    usuario = usuario.usuario,
-                    correo = usuario.correo,
-                    pin = pin,
-                    role = usuario.role
-                )
-            )
-        }
+    // ===== ADMIN ===== //
+    suspend fun getSolicitudesPendientes(): Resource<List<Usuario>> {
+        return safeApiCall { api.getUsersByEstado("pendiente") }
+            .mapear { pagina -> pagina.data.orEmpty().map { it.aUsuario() } }
+    }
+
+    suspend fun aprobarUsuario(id: String): Resource<Usuario> {
+        return safeApiCall { api.actualizarEstadoUsuario(id, EstadoRequestDto("activo")) }
+            .mapear { it.aUsuario() }
+    }
+
+    suspend fun rechazarUsuario(id: String): Resource<Usuario> {
+        return safeApiCall { api.actualizarEstadoUsuario(id, EstadoRequestDto("rechazado")) }
+            .mapear { it.aUsuario() }
     }
 }

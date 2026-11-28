@@ -20,15 +20,15 @@ class LoginViewModel(private val repository: SaberComerRepository) : ViewModel()
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
     val loginState: StateFlow<LoginState> = _loginState
 
-    fun login(correo: String, pin: String){
-        if (correo.isBlank() || pin.isBlank()) {
+    fun login(correo: String, password: String){
+        if (correo.isBlank() || password.isBlank()) {
             _loginState.value = LoginState.Error("Por favor completa todos los campos")
             return
         }
         viewModelScope.launch {
             _loginState.value = LoginState.Loading
 
-            when(val result = repository.login(correo, pin)) {
+            when(val result = repository.login(correo, password)) {
                 is Resource.Success -> {
                     if (result.data != null) {
                         _loginState.value = LoginState.Success(result.data)

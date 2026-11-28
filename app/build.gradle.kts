@@ -1,9 +1,24 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// URL de la API desplegada. Producción aún no existe con la versión nueva,
+// así que por ahora release también apunta a develop.
+val urlApiDevelop = "https://sabercomer-api-develop.onrender.com/"
+val urlApiProduccion = urlApiDevelop // TODO: cambiar cuando se despliegue producción
+
+// URL opcional para desarrollo, leída de local.properties (no se sube a git).
+// Ejemplo para el emulador con la API local:  api.url=http://10.0.2.2:3010/
+val propiedadesLocales = Properties().apply {
+    val archivo = rootProject.file("local.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+val urlApiDebug = propiedadesLocales.getProperty("api.url") ?: urlApiDevelop
 
 android {
     namespace = "vrz.JoacoVrz.sabercomer_androidapp"
@@ -22,7 +37,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "API_BASE_URL", "\"$urlApiDebug\"")
+        }
         release {
+            buildConfigField("String", "API_BASE_URL", "\"$urlApiProduccion\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -39,6 +58,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

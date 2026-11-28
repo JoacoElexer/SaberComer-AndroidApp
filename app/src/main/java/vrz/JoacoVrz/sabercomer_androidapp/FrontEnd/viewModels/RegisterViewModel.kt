@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.UserRole
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.repository.SaberComerRepository
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Resource
 
@@ -22,27 +21,33 @@ class RegisterViewModel(private val repository: SaberComerRepository) : ViewMode
     private val _registerState = MutableStateFlow<RegisterState>(RegisterState.Idle)
     val registerState: StateFlow<RegisterState> = _registerState
 
+    // El registro público siempre crea una cuenta "user" en estado "pendiente".
+    // El rol lo asigna después un admin.
     fun registrar(
         usuario: String,
         correo: String,
-        pin: String,
-        confirmarPin: String,
-        rol: String
+        password: String,
+        confirmarPassword: String
     ) {
-        // Validaciones locales antes de llamar a la API
-        if (usuario.isBlank() || correo.isBlank() || pin.isBlank()) {
+        // Validaciones locales antes de llamar a la API (mismas reglas que la API)
+        if (usuario.isBlank() || correo.isBlank() || password.isBlank()) {
             _registerState.value = RegisterState.Error("Todos los campos son obligatorios.")
             return
         }
-        if (!correo.contains("@") || !correo.contains(".")) {
+        if (usuario.trim().length > 50) {
+            _registerState.value = RegisterState.Error("El usuario no puede tener más de 50 caracteres.")
+            return
+        }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(correo.trim()).matches()) {
             _registerState.value = RegisterState.Error("El correo no tiene un formato válido.")
             return
         }
-        if (pin.length < 4) {
-            _registerState.value = RegisterState.Error("La contraseña debe tener al menos 4 caracteres.")
+        val errorPassword = validarPassword(password)
+        if (errorPassword != null) {
+            _registerState.value = RegisterState.Error(errorPassword)
             return
-        } // TODO: cambiar pin por contraseña
-        if (pin != confirmarPin) {
+        }
+        if (password != confirmarPassword) {
             _registerState.value = RegisterState.Error("Las contraseñas no coinciden.")
             return
         }
@@ -50,16 +55,7 @@ class RegisterViewModel(private val repository: SaberComerRepository) : ViewMode
         viewModelScope.launch {
             _registerState.value = RegisterState.Loading
 
-            val nuevoUsuario = Usuario(
-                mongoId = "", // TODO Cambiar para enviar un formato de ID mongo válido
-                usuario = usuario,
-                correo = correo.trim().lowercase(),
-                role = UserRole(rol)
-            )
-
-            // El pin se envía por separado porque el modelo Usuario no lo incluye
-            // necesitamos un modelo especial para el registro
-            when (val result = repository.registrarUsuario(nuevoUsuario, pin)) {
+            when (val result = repository.registrarUsuario(usuario, correo, password)) {
                 is Resource.Success -> {
                     if (result.data != null) {
                         _registerState.value = RegisterState.Success(result.data)
@@ -74,6 +70,19 @@ class RegisterViewModel(private val repository: SaberComerRepository) : ViewMode
                 }
                 else -> {}
             }
+        }
+    }
+
+    // Política de la API: entre 8 caracteres y 72 bytes, con al menos una letra y un número
+    private fun validarPassword(password: String): String? {
+        return when {
+            password.length < 8 ->
+                "La contraseña debe tener al menos 8 caracteres."
+            password.toByteArray(Charsets.UTF_8).size > 72 ->
+                "La contraseña es demasiado larga."
+            !password.any { it.isLetter() } || !password.any { it.isDigit() } ->
+                "La contraseña debe tener al menos una letra y un número."
+            else -> null
         }
     }
 

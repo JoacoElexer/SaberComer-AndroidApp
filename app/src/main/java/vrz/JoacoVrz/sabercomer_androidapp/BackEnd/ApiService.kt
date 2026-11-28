@@ -7,33 +7,59 @@ import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.EstadoRequestDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginRequestDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginResponseDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PaginaDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.RegistroRequestDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.UsuarioDto
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.LoginRequest
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Paciente
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RegistroRequest
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
 
 interface ApiService {
+    // ===== GENERAL ===== //
+    // Sirve para despertar la API en Render
+    @GET("health")
+    suspend fun health(): Response<Map<String, String>>
+
     // ===== USUARIOS ===== //
-    // Obtener usuario por correo
-    @GET("users/email/{correo}")
-    suspend fun getUserByEmail(@Path("correo") correo: String): Response<Usuario>
-    // Obtener usuarios por rol
-    @GET("users/role/{rol}")
-    suspend fun getUserByRole(@Path("rol") rol: String): Response<List<Usuario>>
-    // Crear usuario
-    @POST("users/")
-    suspend fun registrarUsuario(@Body request: RegistroRequest): Response<Usuario>
-    // Login
+    // Login (público)
     @POST("users/login")
-    suspend fun loginUser(@Body loginRequest: LoginRequest): Response<Usuario>
-    // Actualizar usuario
-    @PATCH("users/{id}")
-    suspend fun updateUser(@Path("id") mongoId: String, @Body usuario: Usuario): Response<Usuario>
-    // Eliminar usuario
+    suspend fun loginUser(@Body request: LoginRequestDto): Response<LoginResponseDto>
+    // Registro público (crea una cuenta "user" en estado "pendiente")
+    @POST("users")
+    suspend fun registrarUsuario(@Body request: RegistroRequestDto): Response<UsuarioDto>
+    // Usuario de la sesión actual
+    @GET("users/me")
+    suspend fun getMe(): Response<UsuarioDto>
+    // Obtener usuario por correo (admin)
+    @GET("users/email/{correo}")
+    suspend fun getUserByEmail(@Path("correo") correo: String): Response<UsuarioDto>
+    // Obtener usuarios por rol (admin, paginado)
+    @GET("users/role/{rol}")
+    suspend fun getUsersByRole(
+        @Path("rol") rol: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 100
+    ): Response<PaginaDto<UsuarioDto>>
+    // Obtener usuarios por estado (admin, paginado)
+    @GET("users/estado/{estado}")
+    suspend fun getUsersByEstado(
+        @Path("estado") estado: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 100
+    ): Response<PaginaDto<UsuarioDto>>
+    // Aprobar o rechazar cuenta (admin)
+    @PATCH("users/estado/{id}")
+    suspend fun actualizarEstadoUsuario(
+        @Path("id") id: String,
+        @Body body: EstadoRequestDto
+    ): Response<UsuarioDto>
+    // Eliminar usuario (admin)
     @DELETE("users/{id}")
-    suspend fun deleteUser(@Path("id") mongoId: String): Response<Void>
+    suspend fun deleteUser(@Path("id") id: String): Response<UsuarioDto>
 
     // ===== PACIENTES ===== //
     // Obtener todos los pacientes

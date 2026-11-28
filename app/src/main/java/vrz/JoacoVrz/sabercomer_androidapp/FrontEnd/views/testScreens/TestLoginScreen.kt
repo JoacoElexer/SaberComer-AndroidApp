@@ -43,7 +43,7 @@ fun TestLoginScreen(viewModel: LoginViewModel) {
             is LoginViewModel.LoginState.Success -> {
                 Text("¡Login Exitoso!", color = Color.Green, style = MaterialTheme.typography.titleLarge)
                 Text("Usuario: ${s.usuario.usuario}")
-                Text("Rol: ${s.usuario.role?.rol}")
+                Text("Rol: ${s.usuario.rol}")
             }
             else -> Text("Esperando credenciales...")
         }

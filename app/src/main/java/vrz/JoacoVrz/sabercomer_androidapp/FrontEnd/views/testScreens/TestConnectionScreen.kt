@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.ApiService
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.RetrofitClient
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.SessionManager
+import androidx.compose.ui.platform.LocalContext
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Paciente
 
 @Composable
@@ -25,6 +27,7 @@ fun TestConnectionScreen() {
 
     // Scope para corutinas (operaciones asíncronas)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     // 2. Función para obtener datos
     fun fetchData() {
@@ -33,7 +36,7 @@ fun TestConnectionScreen() {
             errorMessage = null
             try {
                 // Creamos la instancia del servicio usando nuestro RetrofitClient
-                val apiService = RetrofitClient.instance.create(ApiService::class.java)
+                val apiService = RetrofitClient.obtenerApiService(SessionManager.obtener(context))
 
                 // Hacemos la llamada
                 val response = apiService.getPacientes()
@@ -76,7 +79,7 @@ fun TestConnectionScreen() {
             CircularProgressIndicator()
         } else if (errorMessage != null) {
             Text(text = errorMessage!!, color = Color.Red)
-            Text(text = "Revisa que Ngrok esté activo y la URL actualizada en RetrofitClient", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Revisa la URL de la API en build.gradle.kts / local.properties", style = MaterialTheme.typography.bodySmall)
         } else {
             // Lista de Pacientes
             LazyColumn(

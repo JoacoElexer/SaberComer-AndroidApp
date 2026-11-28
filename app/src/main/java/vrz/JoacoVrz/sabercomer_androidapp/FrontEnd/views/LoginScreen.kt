@@ -56,7 +56,7 @@ import androidx.navigation.NavController
 fun LoginScreen(navController: NavController, viewModel: LoginViewModel, onLoginSuccess: () -> Unit) {
     val state by viewModel.loginState.collectAsStateWithLifecycle()
     var correo by remember { mutableStateOf("joacoe.vrz@example.com") }
-    var pin by remember { mutableStateOf("root") } // TODO: eliminar datos de login por defecto
+    var password by remember { mutableStateOf("") } // TODO: eliminar datos de login por defecto
 
     var mostrarDialogError by remember { mutableStateOf(false) }
     var mensajeError by remember { mutableStateOf("") }
@@ -139,11 +139,11 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel, onLogin
                     InputComponent("Email", "ejemplo@correo.com", correo, onValueChange = { correo = it })
                     Spacer(modifier = Modifier
                         .height(30.dp))
-                    PwInputComponent("Contraseña", pin, onValueChange = { pin = it })
+                    PwInputComponent("Contraseña", password, onValueChange = { password = it })
                     Spacer(modifier = Modifier
                         .height(30.dp))
                     Button(
-                        onClick = { viewModel.login(correo, pin) },
+                        onClick = { viewModel.login(correo, password) },
                         modifier = Modifier
                             .width(300.dp)
                             .clip(RoundedCornerShape(50.dp))
