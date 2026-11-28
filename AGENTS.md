@@ -50,7 +50,7 @@ Desplegada en Render (plan gratuito: se duerme tras ~15 min, la primera petició
 Kotlin + Jetpack Compose
 MVVM: ViewModel → Repository → Retrofit → API
 StateFlow para estado de UI
-Material3 (LightColorScheme forzado — NO dynamic color)
+Material3 con modo claro y oscuro según el sistema (paleta propia — NO dynamic color)
 Navigation Compose (NavHost)
 Gson para serialización JSON
 OkHttp con AuthInterceptor + logging interceptor (BODY solo en debug)
@@ -160,12 +160,23 @@ DateUtils.formatearRango(desde, hasta)
 - **Al enviar** una fecha de calendario: `"AAAA-MM-DD"` tal cual. Nunca convertirla antes a ISO/UTC (puede cambiar el día).
 - **Nunca** cortar el ISO con `substring(0, 10)`: un registro de la noche quedaría con el día siguiente.
 
-### Tema
+### Tema y colores (modo claro / oscuro)
+- `Theme.kt` sigue `isSystemInDarkTheme()` con esquemas Material3 propios armados desde la paleta. Sin `dynamicColor`.
+- `ui/theme/Color.kt` define `ColoresApp` (paleta semántica) en `ColoresClaros` y `ColoresOscuros`.
+- En pantallas y componentes **siempre** usar la paleta, nunca colores fijos:
 ```kotlin
-// Theme.kt — siempre LightColorScheme, ignorar modo oscuro del sistema
-MaterialTheme(colorScheme = LightColorScheme, ...)
-// Componentes con colores explícitos: Card, Switch, OutlinedTextField, FilterChip, DatePicker
+MaterialTheme.coloresApp.fondo            // fondo de pantalla
+MaterialTheme.coloresApp.superficie       // Card, diálogos, sheets, campos
+MaterialTheme.coloresApp.texto / .textoSecundario
+MaterialTheme.coloresApp.borde / .divisor
+MaterialTheme.coloresApp.primario / .sobrePrimario
+MaterialTheme.coloresApp.peligro
+MaterialTheme.coloresApp.encabezadoInicio / .encabezadoFin   // degradado del header
+MaterialTheme.coloresApp.fondoAcceso / .campoAcceso / .enlace // login y registro
 ```
+- `Color.White` solo para texto o íconos sobre azul, rojo o el encabezado (es blanco en los dos modos).
+- Íconos PNG oscuros: teñirlos con `ColorFilter.tint(MaterialTheme.coloresApp.texto)`.
+- `values-night/themes.xml` hace que la ventana arranque oscura en modo oscuro.
 
 ---
 
@@ -226,6 +237,7 @@ Login con cuenta pendiente o rechazada → 403 con mensaje de la API
 - [ ] Probar en emulador las fases de integración con la API nueva (sesión, pacientes, controles, medidas, cuenta)
 - [x] Panel de cuenta con solicitudes de admin (aprobar / rechazar) y globo de pendientes en Home
 - [x] Botón de cerrar sesión (en Mi cuenta)
+- [x] Modo oscuro según el sistema (pendiente de revisar en dispositivo)
 - [ ] Cambio de contraseña (guardar el nuevo token de `session`; un 401 por `passwordActual` incorrecta no debe cerrar sesión)
 - [ ] Fix definitivo de `ModalBottomSheet`
 - [ ] URL de producción cuando se despliegue
@@ -237,7 +249,8 @@ Login con cuenta pendiente o rechazada → 403 con mensaje de la API
 ## Lo que NO hacer
 
 - ❌ No sugerir `confirmValueChange = { false }` en `ModalBottomSheet` — congela la app.
-- ❌ No usar `dynamicColor = true` — rompe el tema en Android 12+.
+- ❌ No usar `dynamicColor = true` — rompe los colores de marca en Android 12+.
+- ❌ No escribir colores fijos (`Color.White`, `Color.Black`, `Color(0xFF...)`) en pantallas: usar `MaterialTheme.coloresApp`.
 - ❌ No agregar el rol `dev` (ni ningún selector de rol) al registro de la app.
 - ❌ No escribir la URL de la API en el código: usar `BuildConfig.API_BASE_URL`.
 - ❌ No enviar objetos anidados ni campos que la API no conoce: usar los `*RequestDto` planos.
