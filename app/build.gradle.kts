@@ -38,9 +38,15 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", "\"$urlApiDebug\"")
+            // http:// solo en debug (API local en el emulador)
+            manifestPlaceholders["permitirHttp"] = "true"
         }
         release {
             buildConfigField("String", "API_BASE_URL", "\"$urlApiProduccion\"")
+            // En release solo se permite https://
+            manifestPlaceholders["permitirHttp"] = "false"
+            // Las reglas de proguard-rules.pro ya protegen los DTOs y Retrofit
+            // por si se activa minify más adelante
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
