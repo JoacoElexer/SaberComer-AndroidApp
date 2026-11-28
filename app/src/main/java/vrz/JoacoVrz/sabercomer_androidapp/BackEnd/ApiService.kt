@@ -11,11 +11,12 @@ import retrofit2.http.Query
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.EstadoRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginResponseDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PacienteDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PacienteRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PaginaDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.RegistroRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.UsuarioDto
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Paciente
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
 
 interface ApiService {
@@ -62,28 +63,44 @@ interface ApiService {
     suspend fun deleteUser(@Path("id") id: String): Response<UsuarioDto>
 
     // ===== PACIENTES ===== //
-    // Obtener todos los pacientes
+    // Todas las listas son paginadas: page (desde 1) y limit (máx. 100)
+    // Obtener todos los pacientes (ordenados por nombre)
     @GET("fichaPacientes")
-    suspend fun getPacientes(): Response<List<Paciente>>
-    // Obtener paciente por ID
+    suspend fun getPacientes(
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 20
+    ): Response<PaginaDto<PacienteDto>>
+    // Obtener paciente por ID (404 si no existe)
     @GET("fichaPacientes/id/{id}")
-    suspend fun getPacienteById(@Path("id") id: String): Response<Paciente>
-    // Obtener paciente por nombre
+    suspend fun getPacienteById(@Path("id") id: String): Response<PacienteDto>
+    // Buscar por parte del nombre, sin distinguir mayúsculas
     @GET("fichaPacientes/name/{nombre}")
-    suspend fun getPacienteByName(@Path("nombre") nombre: String): Response<List<Paciente>>
-    // Obtener paciente por teléfono
+    suspend fun getPacientesByName(
+        @Path("nombre") nombre: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 20
+    ): Response<PaginaDto<PacienteDto>>
+    // Buscar por parte del teléfono (solo dígitos)
     @GET("fichaPacientes/tel/{telefono}")
-    suspend fun getPacienteByTelefono(@Path("telefono") telefono: String): Response<List<Paciente>>
-    // Obtener paciente por fecha de inicio de tratamiento
+    suspend fun getPacientesByTelefono(
+        @Path("telefono") telefono: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 20
+    ): Response<PaginaDto<PacienteDto>>
+    // Fichas iniciadas ese día ("AAAA-MM-DD")
     @GET("fichaPacientes/startdate/{fechaInicio}")
-    suspend fun getPacienteByFechaInicio(@Path("fechaInicio") fechaInicio: String): Response<List<Paciente>>
-    // Crear paciente
-    @POST("fichaPacientes/")
-    suspend fun createPaciente(@Body paciente: Paciente): Response<Paciente>
-    // Actualizar paciente
+    suspend fun getPacientesByFechaInicio(
+        @Path("fechaInicio") fechaInicio: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 20
+    ): Response<PaginaDto<PacienteDto>>
+    // Crear paciente (requiere nombre, telefono y fechaNacimiento)
+    @POST("fichaPacientes")
+    suspend fun createPaciente(@Body paciente: PacienteRequestDto): Response<PacienteDto>
+    // Actualizar paciente (solo hace falta enviar lo que cambia)
     @PATCH("fichaPacientes/{id}")
-    suspend fun updatePaciente(@Path("id") id: String, @Body paciente: Paciente): Response<Paciente>
-    // Eliminar paciente
+    suspend fun updatePaciente(@Path("id") id: String, @Body paciente: PacienteRequestDto): Response<PacienteDto>
+    // Eliminar paciente (también borra sus controles y medidas)
     @DELETE("fichaPacientes/{id}")
     suspend fun deletePaciente(@Path("id") id: String): Response<Void>
 

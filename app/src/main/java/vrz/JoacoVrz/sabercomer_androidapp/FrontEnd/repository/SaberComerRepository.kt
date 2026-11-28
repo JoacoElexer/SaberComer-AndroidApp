@@ -6,13 +6,20 @@ import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.SessionManager
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.EstadoRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.RegistroRequestDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PaginaDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aPaciente
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aUsuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.FiltroPaciente
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Pagina
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Paciente
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Resource
 import java.io.IOException
+
+private const val TAMANO_PAGINA = 20
 
 class SaberComerRepository(
     private val api: ApiService,
@@ -54,29 +61,47 @@ class SaberComerRepository(
     }
 
     // ===== PACIENTES ===== //
-    suspend fun getPacientes(): Resource<List<Paciente>> {
-        // En listas, si es null devolvemos lista vacía para evitar null pointers
-        return safeApiCall(defaultIfNull = emptyList()) { api.getPacientes() }
+    /**
+     * Una página de pacientes. Sin [valor] devuelve todos (ordenados por nombre);
+     * con [valor] aplica el [filtro] de la API:
+     *  - NOMBRE: parte del nombre
+     *  - TELEFONO: parte del teléfono (se quitan los caracteres que no son dígitos)
+     *  - FECHA_INICIO: "AAAA-MM-DD"
+     */
+    suspend fun getPacientes(
+        filtro: FiltroPaciente = FiltroPaciente.NOMBRE,
+        valor: String? = null,
+        pagina: Int = 1
+    ): Resource<Pagina<Paciente>> {
+        val busqueda = when (filtro) {
+            FiltroPaciente.TELEFONO -> valor?.filter { it.isDigit() }
+            else -> valor?.trim()
+        }
+        val resultado = safeApiCall {
+            when {
+                busqueda.isNullOrEmpty() ->
+                    api.getPacientes(page = pagina, limit = TAMANO_PAGINA)
+                filtro == FiltroPaciente.NOMBRE ->
+                    api.getPacientesByName(busqueda, page = pagina, limit = TAMANO_PAGINA)
+                filtro == FiltroPaciente.TELEFONO ->
+                    api.getPacientesByTelefono(busqueda, page = pagina, limit = TAMANO_PAGINA)
+                else ->
+                    api.getPacientesByFechaInicio(busqueda, page = pagina, limit = TAMANO_PAGINA)
+            }
+        }
+        return resultado.mapear { it.aPagina { dto -> dto.aPaciente() } }
     }
 
     suspend fun getPacientePorId(id: String): Resource<Paciente> {
-        return safeApiCall { api.getPacienteById(id) }
-    }
-
-    suspend fun buscarPacientesPorNombre(nombre: String): Resource<List<Paciente>> {
-        return safeApiCall(defaultIfNull = emptyList()) { api.getPacienteByName(nombre) }
-    }
-
-    suspend fun buscarPacientesPorTelefono(telefono: String): Resource<List<Paciente>> {
-        return safeApiCall(defaultIfNull = emptyList()) { api.getPacienteByTelefono(telefono) }
+        return safeApiCall { api.getPacienteById(id) }.mapear { it.aPaciente() }
     }
 
     suspend fun crearPaciente(paciente: Paciente): Resource<Paciente> {
-        return safeApiCall { api.createPaciente(paciente) }
+        return safeApiCall { api.createPaciente(paciente.aRequestDto()) }.mapear { it.aPaciente() }
     }
 
     suspend fun actualizarPaciente(id: String, paciente: Paciente): Resource<Paciente> {
-        return safeApiCall { api.updatePaciente(id, paciente) }
+        return safeApiCall { api.updatePaciente(id, paciente.aRequestDto()) }.mapear { it.aPaciente() }
     }
 
     suspend fun borrarPaciente(id: String): Resource<Boolean> {
@@ -171,6 +196,16 @@ class SaberComerRepository(
         } catch (e: Exception) {
             handleException(e)
         }
+    }
+
+    // PaginaDto de la API -> Pagina de la app
+    private inline fun <D, M> PaginaDto<D>.aPagina(transformar: (D) -> M): Pagina<M> {
+        return Pagina(
+            elementos = data.orEmpty().map(transformar),
+            pagina = page,
+            totalPaginas = totalPages,
+            total = total
+        )
     }
 
     // Convierte Resource<DTO> en Resource<Modelo> sin repetir el when en cada función

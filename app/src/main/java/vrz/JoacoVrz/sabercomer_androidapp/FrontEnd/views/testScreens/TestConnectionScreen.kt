@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.ApiService
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.RetrofitClient
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.SessionManager
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aPaciente
 import androidx.compose.ui.platform.LocalContext
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Paciente
 
@@ -43,7 +44,7 @@ fun TestConnectionScreen() {
 
                 if (response.isSuccessful) {
                     // Si es 200 OK, guardamos la lista (o lista vacía si es null)
-                    pacientesList = response.body() ?: emptyList()
+                    pacientesList = response.body()?.data?.map { it.aPaciente() } ?: emptyList()
                     Log.d("API_TEST", "Pacientes recibidos: ${pacientesList.size}")
                 } else {
                     errorMessage = "Error: ${response.code()} - ${response.message()}"
