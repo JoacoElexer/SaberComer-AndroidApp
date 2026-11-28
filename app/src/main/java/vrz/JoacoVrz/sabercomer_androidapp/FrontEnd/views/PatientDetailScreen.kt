@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.CampoFecha
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Validaciones
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.HeaderComponent
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.AntecedentesGinecoObstetricos
@@ -116,9 +117,21 @@ fun PatientDetailScreen(
         }
     }
 
+    // Después del primer intento de guardar, los errores se recalculan mientras se escribe
+    var intentoGuardar by remember { mutableStateOf(false) }
+    val erroresFicha = if (intentoGuardar && isEditing) {
+        editablePaciente?.let { Validaciones.validarPaciente(it) } ?: emptyMap()
+    } else emptyMap()
+
     val onSave = {
         editablePaciente?.let { p ->
-            viewModel.actualizarPaciente(p)
+            intentoGuardar = true
+            val errores = Validaciones.validarPaciente(p)
+            if (errores.isEmpty()) {
+                viewModel.actualizarPaciente(p)
+            } else {
+                viewModel.setManualError("Revisa los campos marcados:\n• " + errores.values.joinToString("\n• "))
+            }
         }
     }
 
@@ -236,7 +249,8 @@ fun PatientDetailScreen(
                                 paciente = editablePaciente ?: pacienteDetalle,
                                 isEditing = isEditing,
                                 isLoading = isLoading,
-                                onValueChange = { editablePaciente = it }
+                                onValueChange = { editablePaciente = it },
+                                errores = erroresFicha
                             )
                             1 -> TabControlClinico(
                                 pacienteId = pacienteId,
@@ -259,7 +273,10 @@ fun PatientDetailScreen(
                 esError = errorMessage != null,
                 onDismiss = {
                     mostrarDialogo = false
-                    if (successMessage != null) isEditing = false
+                    if (successMessage != null) {
+                        isEditing = false
+                        intentoGuardar = false
+                    }
                     viewModel.limpiarMensajes()
                 }
             )
@@ -272,7 +289,8 @@ private fun TabFicha(
     paciente: Paciente?,
     isEditing: Boolean,
     isLoading: Boolean,
-    onValueChange: (Paciente) -> Unit
+    onValueChange: (Paciente) -> Unit,
+    errores: Map<String, String> = emptyMap()
 ) {
     if (paciente == null) {
         if (!isLoading) {
@@ -289,7 +307,8 @@ private fun TabFicha(
             DetallesDeFicha(
                 paciente = paciente,
                 isEditing = isEditing,
-                onValueChange = onValueChange
+                onValueChange = onValueChange,
+                errores = errores
             )
             Spacer(modifier = Modifier.height(80.dp))
         }
@@ -297,15 +316,27 @@ private fun TabFicha(
 }
 
 @Composable
-fun DetallesDeFicha(paciente: Paciente, isEditing: Boolean, onValueChange: (Paciente) -> Unit) {
+fun DetallesDeFicha(
+    paciente: Paciente,
+    isEditing: Boolean,
+    onValueChange: (Paciente) -> Unit,
+    errores: Map<String, String> = emptyMap()   // campo -> mensaje (ver Validaciones.Campo)
+) {
 
     @Composable
-    fun Campo(label: String, value: String, keyboardType: KeyboardType = KeyboardType.Text, setter: (String) -> Unit) {
+    fun Campo(
+        label: String,
+        value: String,
+        keyboardType: KeyboardType = KeyboardType.Text,
+        error: String? = null,
+        setter: (String) -> Unit
+    ) {
         if (isEditing) {
             InputText(
                 label = label,
                 value = value,
                 keyboardType = keyboardType,
+                error = error,
                 onValueChange = setter
             )
         } else {
@@ -321,12 +352,14 @@ fun DetallesDeFicha(paciente: Paciente, isEditing: Boolean, onValueChange: (Paci
         Campo(
             label = "Nombre",
             value = paciente.nombre,
+            error = errores[Validaciones.Campo.NOMBRE],
             setter = { onValueChange(paciente.copy(nombre = it)) }
         )
         Campo(
             label = "Teléfono",
             value = paciente.telefono.orEmpty(),
             keyboardType = KeyboardType.Phone,
+            error = errores[Validaciones.Campo.TELEFONO],
             setter = { onValueChange(paciente.copy(telefono = it)) }
         )
         Campo(
@@ -350,6 +383,7 @@ fun DetallesDeFicha(paciente: Paciente, isEditing: Boolean, onValueChange: (Paci
             CampoFecha(
                 label = "Fecha de nacimiento",
                 valor = paciente.fechaNacimiento,
+                error = errores[Validaciones.Campo.FECHA_NACIMIENTO],
                 onValueChange = { onValueChange(paciente.copy(fechaNacimiento = it)) }
             )
         } else {
@@ -371,41 +405,34 @@ fun DetallesDeFicha(paciente: Paciente, isEditing: Boolean, onValueChange: (Paci
                         onValueChange(paciente.copy(cdp = nuevoCDP))
                     }
                 )
-                Campo(
-                    label = "Peso inicial",
-                    value = paciente.cdp?.pesoInicio.toString(),
-                    keyboardType = KeyboardType.Number,
-                    setter = { valor ->
-                        val num = valor.toDoubleOrNull() ?: 0.0
-                        onValueChange(paciente.copy(cdp = paciente.cdp?.copy(pesoInicio = num)))
-                    }
+                val cdp = paciente.cdp ?: ControlDePeso()
+                CampoNumero(
+                    label = "Peso inicial (kg)",
+                    valor = cdp.pesoInicio,
+                    editable = isEditing,
+                    error = errores[Validaciones.Campo.PESO_INICIO],
+                    onValueChange = { onValueChange(paciente.copy(cdp = cdp.copy(pesoInicio = it))) }
                 )
-                Campo(
-                    label = "Peso ideal",
-                    value = paciente.cdp?.pesoIdeal.toString(),
-                    keyboardType = KeyboardType.Number,
-                    setter = { valor ->
-                        val num = valor.toDoubleOrNull() ?: 0.0
-                        onValueChange(paciente.copy(cdp = paciente.cdp?.copy(pesoIdeal = num)))
-                    }
+                CampoNumero(
+                    label = "Peso ideal (kg)",
+                    valor = cdp.pesoIdeal,
+                    editable = isEditing,
+                    error = errores[Validaciones.Campo.PESO_IDEAL],
+                    onValueChange = { onValueChange(paciente.copy(cdp = cdp.copy(pesoIdeal = it))) }
                 )
-                Campo(
-                    label = "Estatura (cm)",
-                    value = paciente.cdp?.estatura.toString(),
-                    keyboardType = KeyboardType.Number,
-                    setter = { valor ->
-                        val num = valor.toDoubleOrNull() ?: 0.0
-                        onValueChange(paciente.copy(cdp = paciente.cdp?.copy(estatura = num)))
-                    }
+                CampoNumero(
+                    label = "Estatura (m, ej. 1.62)",
+                    valor = cdp.estatura,
+                    editable = isEditing,
+                    error = errores[Validaciones.Campo.ESTATURA],
+                    onValueChange = { onValueChange(paciente.copy(cdp = cdp.copy(estatura = it))) }
                 )
-                Campo(
-                    label = "Peso ideal segun el paciente",
-                    value = paciente.cdp?.suIdeal.toString(),
-                    keyboardType = KeyboardType.Number,
-                    setter = { valor ->
-                        val num = valor.toDoubleOrNull() ?: 0.0
-                        onValueChange(paciente.copy(cdp = paciente.cdp?.copy(suIdeal = num)))
-                    }
+                CampoNumero(
+                    label = "Peso ideal según el paciente (kg)",
+                    valor = cdp.suIdeal,
+                    editable = isEditing,
+                    error = errores[Validaciones.Campo.SU_IDEAL],
+                    onValueChange = { onValueChange(paciente.copy(cdp = cdp.copy(suIdeal = it))) }
                 )
             }
         }
@@ -593,7 +620,14 @@ fun DetallesDeFicha(paciente: Paciente, isEditing: Boolean, onValueChange: (Paci
 }
 
 @Composable
-fun InputText(label: String, value: String, keyboardType: KeyboardType = KeyboardType.Text, enabled: Boolean = true, onValueChange: (String) -> Unit) {
+fun InputText(
+    label: String,
+    value: String,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    enabled: Boolean = true,
+    error: String? = null,
+    onValueChange: (String) -> Unit
+) {
     val primaryColor = Color(0xFF006192)
     OutlinedTextField(
         value = value,
@@ -603,9 +637,13 @@ fun InputText(label: String, value: String, keyboardType: KeyboardType = Keyboar
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         singleLine = true,
         enabled = enabled,
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Color.White,
             unfocusedContainerColor = Color.White,
+            errorContainerColor = Color.White,
+            errorTextColor = Color.Black,
             disabledContainerColor = Color.LightGray.copy(alpha = 0.3f),
             focusedTextColor = Color.Black,
             unfocusedTextColor = Color.Black,
@@ -615,6 +653,52 @@ fun InputText(label: String, value: String, keyboardType: KeyboardType = Keyboar
             unfocusedBorderColor = Color.LightGray
         )
     )
+}
+
+/**
+ * Campo numérico con decimales (acepta coma o punto).
+ * Guarda el texto tal como se escribe, así "79." no se convierte en "79.0" a media escritura.
+ * 0 o vacío = sin dato.
+ */
+@Composable
+fun CampoNumero(
+    label: String,
+    valor: Double?,
+    editable: Boolean,
+    error: String? = null,
+    onValueChange: (Double?) -> Unit
+) {
+    var texto by remember { mutableStateOf(formatearNumero(valor)) }
+    // Si el valor cambia desde fuera (por ejemplo al recargar la ficha), se sincroniza
+    LaunchedEffect(valor) {
+        if (Validaciones.aDecimal(texto) != valor && !(texto.isBlank() && (valor == null || valor == 0.0))) {
+            texto = formatearNumero(valor)
+        }
+    }
+
+    if (!editable) {
+        CampoSoloLectura(label = label, value = formatearNumero(valor).ifEmpty { "—" })
+        return
+    }
+    InputText(
+        label = label,
+        value = texto,
+        keyboardType = KeyboardType.Decimal,
+        error = error,
+        onValueChange = { nuevo ->
+            val filtrado = nuevo.filter { it.isDigit() || it == '.' || it == ',' }
+            if (filtrado.count { it == '.' || it == ',' } <= 1) {
+                texto = filtrado
+                onValueChange(Validaciones.aDecimal(filtrado))
+            }
+        }
+    )
+}
+
+private fun formatearNumero(valor: Double?): String = when {
+    valor == null || valor == 0.0 -> ""
+    valor % 1.0 == 0.0 -> valor.toLong().toString()
+    else -> valor.toString()
 }
 
 @Composable

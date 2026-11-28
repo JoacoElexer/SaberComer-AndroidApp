@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.repository.SaberComerRepository
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Resource
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Validaciones
 
 class LoginViewModel(private val repository: SaberComerRepository) : ViewModel() {
     sealed class LoginState {
@@ -27,8 +28,12 @@ class LoginViewModel(private val repository: SaberComerRepository) : ViewModel()
     }
 
     fun login(correo: String, password: String){
-        if (correo.isBlank() || password.isBlank()) {
-            _loginState.value = LoginState.Error("Por favor completa todos los campos")
+        Validaciones.validarCorreo(correo)?.let {
+            _loginState.value = LoginState.Error(it)
+            return
+        }
+        if (password.isBlank()) {
+            _loginState.value = LoginState.Error("Escribe tu contraseña.")
             return
         }
         viewModelScope.launch {

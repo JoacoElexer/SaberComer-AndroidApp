@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Validaciones
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.HeaderComponent
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.AntecedentesGinecoObstetricos
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlDePeso
@@ -101,8 +102,18 @@ fun CrearPacienteScreen(navController: NavController, viewModel: PatientsViewMod
         colors = listOf(Color(0xFF006192), Color(0xFF5ABDEF))
     )
 
+    // Después del primer intento de guardar, los errores se recalculan mientras se escribe
+    var intentoGuardar by remember { mutableStateOf(false) }
+    val erroresFicha = if (intentoGuardar) Validaciones.validarPaciente(nuevoPaciente) else emptyMap()
+
     val onSave = {
-        viewModel.crearPaciente(nuevoPaciente)
+        intentoGuardar = true
+        val errores = Validaciones.validarPaciente(nuevoPaciente)
+        if (errores.isEmpty()) {
+            viewModel.crearPaciente(nuevoPaciente)
+        } else {
+            viewModel.setManualError("Revisa los campos marcados:\n• " + errores.values.joinToString("\n• "))
+        }
     }
 
     var mostrarDialogo by remember { mutableStateOf(false) }
@@ -161,7 +172,8 @@ fun CrearPacienteScreen(navController: NavController, viewModel: PatientsViewMod
                             DetallesDeFicha(
                                 paciente = nuevoPaciente,
                                 isEditing = true,
-                                onValueChange = { nuevoPaciente = it }
+                                onValueChange = { nuevoPaciente = it },
+                                errores = erroresFicha
                             )
                             Spacer(modifier = Modifier.height(80.dp)) // Espacio para el FAB
                         }

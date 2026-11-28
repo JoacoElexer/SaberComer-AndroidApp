@@ -54,6 +54,7 @@ import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.ConfirmacionDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.MedidasCorporales
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Validaciones
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.RecordMedidasViewModel
 import java.time.LocalDate
 import androidx.activity.compose.BackHandler
@@ -304,7 +305,15 @@ private fun RecordMedidasForm(
     var cadera by remember { mutableStateOf(medidaExistente?.medidas?.cadera?.toString() ?: "") }
     var observaciones by remember { mutableStateOf(medidaExistente?.observaciones ?: "") }
 
+    // Después del primer intento de guardar, los errores se recalculan mientras se escribe
+    var intentoGuardar by remember { mutableStateOf(false) }
+    val errores = if (intentoGuardar) {
+        Validaciones.validarMedidas(fecha, busto, abdomenAlto, ombligo, cadera)
+    } else emptyMap()
+
     val textFieldColors = OutlinedTextFieldDefaults.colors(
+        errorContainerColor = Color.White,
+        errorTextColor = Color.Black,
         focusedBorderColor = primaryColor,
         unfocusedBorderColor = Color.LightGray,
         focusedLabelColor = primaryColor,
@@ -330,8 +339,12 @@ private fun RecordMedidasForm(
         CampoFecha(
             label = "Fecha de las medidas",
             valor = fecha,
+            error = errores[Validaciones.Campo.FECHA],
             onValueChange = { fecha = it }
         )
+        errores[Validaciones.Campo.MEDIDAS]?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
         // Las 4 medidas en dos filas de 2
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -343,6 +356,8 @@ private fun RecordMedidasForm(
                 label = { Text("Busto (cm)") },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
+                isError = errores[Validaciones.Campo.BUSTO] != null,
+                supportingText = errores[Validaciones.Campo.BUSTO]?.let { { Text(it) } },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     keyboardType = KeyboardType.Decimal
                 ),
@@ -354,6 +369,8 @@ private fun RecordMedidasForm(
                 label = { Text("Abd. Alto (cm)") },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
+                isError = errores[Validaciones.Campo.ABDOMEN_ALTO] != null,
+                supportingText = errores[Validaciones.Campo.ABDOMEN_ALTO]?.let { { Text(it) } },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     keyboardType = KeyboardType.Decimal
                 ),
@@ -370,6 +387,8 @@ private fun RecordMedidasForm(
                 label = { Text("Ombligo (cm)") },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
+                isError = errores[Validaciones.Campo.OMBLIGO] != null,
+                supportingText = errores[Validaciones.Campo.OMBLIGO]?.let { { Text(it) } },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     keyboardType = KeyboardType.Decimal
                 ),
@@ -381,6 +400,8 @@ private fun RecordMedidasForm(
                 label = { Text("Cadera (cm)") },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
+                isError = errores[Validaciones.Campo.CADERA] != null,
+                supportingText = errores[Validaciones.Campo.CADERA]?.let { { Text(it) } },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     keyboardType = KeyboardType.Decimal
                 ),
@@ -405,16 +426,20 @@ private fun RecordMedidasForm(
             }
             Button(
                 onClick = {
+                    intentoGuardar = true
+                    if (Validaciones.validarMedidas(fecha, busto, abdomenAlto, ombligo, cadera).isNotEmpty()) {
+                        return@Button
+                    }
                     onGuardar(
                         RecordMedidas(
                             id = medidaExistente?.id ?: "",
                             pacienteId = pacienteId,
                             fecha = fecha,
                             medidas = MedidasCorporales(
-                                busto = busto.toDoubleOrNull(),
-                                abdomenAlto = abdomenAlto.toDoubleOrNull(),
-                                ombligo = ombligo.toDoubleOrNull(),
-                                cadera = cadera.toDoubleOrNull()
+                                busto = Validaciones.aDecimal(busto),
+                                abdomenAlto = Validaciones.aDecimal(abdomenAlto),
+                                ombligo = Validaciones.aDecimal(ombligo),
+                                cadera = Validaciones.aDecimal(cadera)
                             ),
                             observaciones = observaciones
                         )

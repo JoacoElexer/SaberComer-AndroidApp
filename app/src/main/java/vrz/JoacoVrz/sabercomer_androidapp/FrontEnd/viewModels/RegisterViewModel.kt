@@ -31,16 +31,9 @@ class RegisterViewModel(private val repository: SaberComerRepository) : ViewMode
         confirmarPassword: String
     ) {
         // Validaciones locales antes de llamar a la API (mismas reglas que la API)
-        if (usuario.isBlank() || correo.isBlank() || password.isBlank()) {
-            _registerState.value = RegisterState.Error("Todos los campos son obligatorios.")
-            return
-        }
-        if (usuario.trim().length > 50) {
-            _registerState.value = RegisterState.Error("El usuario no puede tener más de 50 caracteres.")
-            return
-        }
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(correo.trim()).matches()) {
-            _registerState.value = RegisterState.Error("El correo no tiene un formato válido.")
+        val errorDatos = Validaciones.validarUsuario(usuario) ?: Validaciones.validarCorreo(correo)
+        if (errorDatos != null) {
+            _registerState.value = RegisterState.Error(errorDatos)
             return
         }
         val errorPassword = Validaciones.validarPassword(password)

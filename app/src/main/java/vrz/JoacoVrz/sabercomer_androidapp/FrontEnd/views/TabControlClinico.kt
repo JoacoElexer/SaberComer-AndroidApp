@@ -55,6 +55,7 @@ import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.ConfirmacionDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.OpcionesControl
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Validaciones
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.ControlClinicoViewModel
 import java.time.LocalDate
 import androidx.activity.compose.BackHandler
@@ -339,7 +340,13 @@ private fun ControlClinicoForm(
         mutableStateOf(controlExistente?.opcionesControl?.agua ?: false)
     }
 
+    // Después del primer intento de guardar, los errores se recalculan mientras se escribe
+    var intentoGuardar by remember { mutableStateOf(false) }
+    val errores = if (intentoGuardar) Validaciones.validarControl(fecha, peso) else emptyMap()
+
     val textFieldColors = OutlinedTextFieldDefaults.colors(
+        errorContainerColor = Color.White,
+        errorTextColor = Color.Black,
         focusedBorderColor = primaryColor,
         unfocusedBorderColor = Color.LightGray,
         focusedLabelColor = primaryColor,
@@ -377,6 +384,7 @@ private fun ControlClinicoForm(
             CampoFecha(
                 label = "Fecha del control",
                 valor = fecha,
+                error = errores[Validaciones.Campo.FECHA],
                 onValueChange = { fecha = it }
             )
         }
@@ -387,6 +395,8 @@ private fun ControlClinicoForm(
                 label = { Text("Peso (kg)") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                isError = errores[Validaciones.Campo.PESO] != null,
+                supportingText = errores[Validaciones.Campo.PESO]?.let { { Text(it) } },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     keyboardType = KeyboardType.Decimal
                 ),
@@ -468,12 +478,14 @@ private fun ControlClinicoForm(
                 }
                 androidx.compose.material3.Button(
                     onClick = {
+                        intentoGuardar = true
+                        if (Validaciones.validarControl(fecha, peso).isNotEmpty()) return@Button
                         onGuardar(
                             ControlClinico(
                                 id = controlExistente?.id ?: "",
                                 pacienteId = pacienteId,
                                 fecha = fecha,
-                                peso = peso.toDoubleOrNull(),
+                                peso = Validaciones.aDecimal(peso),
                                 guia = guia,
                                 tx = tx,
                                 observaciones = observaciones,
