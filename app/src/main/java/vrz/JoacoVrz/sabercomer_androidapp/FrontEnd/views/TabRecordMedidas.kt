@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.BarraFiltroFechas
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.SelectorRangoFechas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.ConfirmacionDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.MedidasCorporales
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
@@ -67,6 +69,9 @@ fun TabRecordMedidas(
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val successMessage by viewModel.successMessage.collectAsStateWithLifecycle()
     val mostrarSheet by viewModel.mostrarBottomSheet.collectAsStateWithLifecycle()
+    val rangoFechas by viewModel.rangoFechas.collectAsStateWithLifecycle()
+    val totalMedidas by viewModel.totalMedidas.collectAsStateWithLifecycle()
+    var mostrarSelectorFechas by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -89,27 +94,56 @@ fun TabRecordMedidas(
         return
     }
 
-    if (medidasList.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("No hay medidas registradas.", color = Color.Gray)
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Filtro por fecha: solo tiene sentido si hay registros
+        if (totalMedidas > 0) {
+            BarraFiltroFechas(
+                rango = rangoFechas,
+                visibles = medidasList.size,
+                total = totalMedidas,
+                nombreRegistros = "registros",
+                onAbrirSelector = { mostrarSelectorFechas = true },
+                onQuitarFiltro = viewModel::quitarRangoFechas
+            )
         }
-    } else {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(top = 12.dp, bottom = 80.dp)
-        ) {
-            items(medidasList) { medida ->
-                RecordMedidasCard(
-                    medida = medida,
-                    onEditClick = {
-                        medidaEditando = medida
-                        viewModel.mostrarBottomSheet()
-                    },
-                    onDeleteClick = { medidaAEliminar = medida }
+
+        if (medidasList.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    if (rangoFechas != null) "No hay medidas en ese rango de fechas."
+                    else "No hay medidas registradas.",
+                    color = Color.Gray
                 )
             }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(top = 12.dp, bottom = 80.dp)
+            ) {
+                items(medidasList, key = { it.id }) { medida ->
+                    RecordMedidasCard(
+                        medida = medida,
+                        onEditClick = {
+                            medidaEditando = medida
+                            viewModel.mostrarBottomSheet()
+                        },
+                        onDeleteClick = { medidaAEliminar = medida }
+                    )
+                }
+            }
         }
+    }
+
+    if (mostrarSelectorFechas) {
+        SelectorRangoFechas(
+            rangoInicial = rangoFechas,
+            onConfirmar = { rango ->
+                mostrarSelectorFechas = false
+                viewModel.aplicarRangoFechas(rango)
+            },
+            onCancelar = { mostrarSelectorFechas = false }
+        )
     }
 
     if (mostrarSheet) {
@@ -148,7 +182,7 @@ fun TabRecordMedidas(
             titulo = "Eliminar medida",
             mensaje = "¿Eliminar el registro del ${DateUtils.formatearFecha(medidaAEliminar!!.fecha)}?",
             onConfirmar = {
-                viewModel.borrarMedida(medidaAEliminar!!.mongoId)
+                viewModel.borrarMedida(medidaAEliminar!!.id)
                 medidaAEliminar = null
             },
             onCancelar = { medidaAEliminar = null }
@@ -257,7 +291,7 @@ private fun RecordMedidasForm(
     val today = LocalDate.now().toString()
 
     var fecha by remember {
-        mutableStateOf(medidaExistente?.fecha?.substring(0, 10) ?: today)
+        mutableStateOf(medidaExistente?.let { DateUtils.isoAFechaLocal(it.fecha) } ?: today)
     }
     var busto by remember { mutableStateOf(medidaExistente?.medidas?.busto?.toString() ?: "") }
     var abdomenAlto by remember {
@@ -375,8 +409,8 @@ private fun RecordMedidasForm(
                 onClick = {
                     onGuardar(
                         RecordMedidas(
-                            mongoId = medidaExistente?.mongoId ?: "",
-                            id = pacienteId,
+                            id = medidaExistente?.id ?: "",
+                            pacienteId = pacienteId,
                             fecha = fecha,
                             medidas = MedidasCorporales(
                                 busto = busto.toDoubleOrNull(),

@@ -7,7 +7,9 @@ import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.EstadoRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.RegistroRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PaginaDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aControlClinico
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aPaciente
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aRecordMedidas
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.mappers.aUsuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
@@ -20,6 +22,8 @@ import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Resource
 import java.io.IOException
 
 private const val TAMANO_PAGINA = 20
+private const val LIMITE_MAXIMO = 100   // máximo que acepta la API por página
+private const val MAXIMO_PAGINAS = 50   // tope de seguridad al juntar historiales
 
 class SaberComerRepository(
     private val api: ApiService,
@@ -105,96 +109,119 @@ class SaberComerRepository(
     }
 
     suspend fun borrarPaciente(id: String): Resource<Boolean> {
-        return try {
-            val response = api.deletePaciente(id)
-            if (response.isSuccessful) Resource.Success(true)
-            else Resource.Error("Error al eliminar: ${response.code()}")
-        } catch (e: Exception) {
-            handleException(e)
-        }
+        return borrar { api.deletePaciente(id) }
     }
 
-    // ===== CCONTROL CLINICO ===== //
+    // ===== CONTROL CLINICO ===== //
+    // Historial completo del paciente (junta todas las páginas)
     suspend fun getControlesDePaciente(pacienteId: String): Resource<List<ControlClinico>> {
-        return safeApiCall(defaultIfNull = emptyList()) { api.getControlClinicoById(pacienteId) }
+        return obtenerTodasLasPaginas(
+            pedir = { pagina -> api.getControlesDePaciente(pacienteId, page = pagina, limit = LIMITE_MAXIMO) },
+            transformar = { it.aControlClinico() }
+        )
     }
 
     suspend fun crearControlClinico(pacienteId: String, control: ControlClinico): Resource<ControlClinico> {
-        return safeApiCall { api.createControlClinico(pacienteId, control) }
+        return safeApiCall { api.createControlClinico(pacienteId, control.aRequestDto()) }
+            .mapear { it.aControlClinico() }
     }
 
-    suspend fun actualizarControlClinico(mongoId: String, control: ControlClinico): Resource<ControlClinico> {
-        return safeApiCall { api.updateControlClinico(mongoId, control) }
+    suspend fun actualizarControlClinico(id: String, control: ControlClinico): Resource<ControlClinico> {
+        return safeApiCall { api.updateControlClinico(id, control.aRequestDto()) }
+            .mapear { it.aControlClinico() }
     }
 
-    suspend fun borrarControlClinico(mongoId: String): Resource<Boolean> {
-        return try {
-            val response = api.deleteControlClinico(mongoId)
-            if (response.isSuccessful) Resource.Success(true)
-            else Resource.Error("Error al eliminar control")
-        } catch (e: Exception) {
-            handleException(e)
-        }
+    suspend fun borrarControlClinico(id: String): Resource<Boolean> {
+        return borrar { api.deleteControlClinico(id) }
     }
 
     // ===== RECORD DE MEDIDAS ===== //
+    // Historial completo del paciente (junta todas las páginas)
     suspend fun getMedidasDePaciente(pacienteId: String): Resource<List<RecordMedidas>> {
-        return safeApiCall(defaultIfNull = emptyList()) { api.getRecordMedidasById(pacienteId) }
+        return obtenerTodasLasPaginas(
+            pedir = { pagina -> api.getMedidasDePaciente(pacienteId, page = pagina, limit = LIMITE_MAXIMO) },
+            transformar = { it.aRecordMedidas() }
+        )
     }
 
     suspend fun crearRecordMedidas(pacienteId: String, medidas: RecordMedidas): Resource<RecordMedidas> {
-        return safeApiCall { api.createRecordMedidas(pacienteId, medidas) }
+        return safeApiCall { api.createRecordMedidas(pacienteId, medidas.aRequestDto()) }
+            .mapear { it.aRecordMedidas() }
     }
 
-    suspend fun actualizarRecordMedidas(mongoId: String, medidas: RecordMedidas): Resource<RecordMedidas> {
-        return safeApiCall { api.updateRecordMedidas(mongoId, medidas) }
+    suspend fun actualizarRecordMedidas(id: String, medidas: RecordMedidas): Resource<RecordMedidas> {
+        return safeApiCall { api.updateRecordMedidas(id, medidas.aRequestDto()) }
+            .mapear { it.aRecordMedidas() }
     }
 
-    suspend fun borrarRecordMedidas(mongoId: String): Resource<Boolean> {
-        return try {
-            val response = api.deleteRecordMedidas(mongoId)
-            if (response.isSuccessful) Resource.Success(true)
-            else Resource.Error("Error al eliminar medida")
-        } catch (e: Exception) {
-            handleException(e)
-        }
+    suspend fun borrarRecordMedidas(id: String): Resource<Boolean> {
+        return borrar { api.deleteRecordMedidas(id) }
     }
 
     // ===== HELPERS ===== //
     private suspend fun <T> safeApiCall(
-        defaultIfNull: T? = null,
         apiCall: suspend () -> retrofit2.Response<T>
     ): Resource<T> {
         return try {
             val response = apiCall()
             if (response.isSuccessful) {
                 val body = response.body()
-                if (body != null) {
-                    Resource.Success(body)
-                } else if (defaultIfNull != null) {
-                    Resource.Success(defaultIfNull)
-                } else {
-                    Resource.Error("Respuesta vacía del servidor")
-                }
+                if (body != null) Resource.Success(body)
+                else Resource.Error("Respuesta vacía del servidor")
             } else {
-                if (response.code() == 404 && defaultIfNull != null) {
-                    return Resource.Success(defaultIfNull)
-                }
-                val errorBodyString = response.errorBody()?.string()
-                val mensajeLimpio = errorBodyString?.let {
-                    try {
-                        // Si el error es un JSON, buscamos el campo "message" o "error"
-                        val jsonObject = org.json.JSONObject(it)
-                        jsonObject.optString("message", jsonObject.optString("error", it))
-                    } catch (e: Exception) {
-                        it
-                    }
-                } ?: "Error desconocido (${response.code()})"
-
-                Resource.Error(mensajeLimpio)
+                Resource.Error(extraerMensajeError(response))
             }
         } catch (e: Exception) {
             handleException(e)
+        }
+    }
+
+    // Para DELETE: la respuesta no se usa, solo importa si fue exitosa
+    private suspend fun borrar(apiCall: suspend () -> retrofit2.Response<Void>): Resource<Boolean> {
+        return try {
+            val response = apiCall()
+            if (response.isSuccessful) Resource.Success(true)
+            else Resource.Error(extraerMensajeError(response))
+        } catch (e: Exception) {
+            handleException(e)
+        }
+    }
+
+    // Pide página tras página hasta tener todos los elementos
+    private suspend fun <D, M> obtenerTodasLasPaginas(
+        pedir: suspend (pagina: Int) -> retrofit2.Response<PaginaDto<D>>,
+        transformar: (D) -> M
+    ): Resource<List<M>> {
+        val acumulado = mutableListOf<M>()
+        var pagina = 1
+        while (pagina <= MAXIMO_PAGINAS) {
+            when (val resultado = safeApiCall { pedir(pagina) }) {
+                is Resource.Success -> {
+                    val datos = resultado.data!!
+                    acumulado += datos.data.orEmpty().map(transformar)
+                    if (datos.page >= datos.totalPages) return Resource.Success(acumulado)
+                    pagina++
+                }
+                is Resource.Error -> return Resource.Error(resultado.message ?: "Error desconocido")
+                is Resource.Loading -> return Resource.Error("Error desconocido")
+            }
+        }
+        return Resource.Success(acumulado)
+    }
+
+    // La API siempre responde { "message": "texto en español" } en los errores
+    private fun extraerMensajeError(response: retrofit2.Response<*>): String {
+        val cuerpo = response.errorBody()?.string()
+        val mensaje = cuerpo?.let {
+            try {
+                org.json.JSONObject(it).optString("message").takeIf { m -> m.isNotBlank() }
+            } catch (e: Exception) {
+                null
+            }
+        }
+        return mensaje ?: when (response.code()) {
+            429 -> "Demasiadas peticiones. Espera un momento e intenta de nuevo."
+            else -> "Error del servidor (${response.code()})"
         }
     }
 

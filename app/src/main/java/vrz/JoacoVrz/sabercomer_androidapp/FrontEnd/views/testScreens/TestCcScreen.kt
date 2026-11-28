@@ -44,8 +44,8 @@ fun TestControlScreen(viewModel: ControlClinicoViewModel) {
             onClick = {
                 // Agregar Control Dummy
                 val dummy = ControlClinico(
-                    mongoId = "", // El backend lo genera
-                    id = pacienteIdInput,
+                    id = "", // El backend lo genera
+                    pacienteId = pacienteIdInput,
                     fecha = "2023-12-05",
                     peso = 70.5 + (Math.random() * 5),
                     tx = "Dieta Test",
@@ -70,7 +70,7 @@ fun TestControlScreen(viewModel: ControlClinicoViewModel) {
                             Text("Fecha: ${c.fecha}")
                             Text("Peso: ${c.peso}kg - Calif: ${c.calificacion}")
                         }
-                        IconButton(onClick = { viewModel.borrarControl(c.mongoId) }) {
+                        IconButton(onClick = { viewModel.borrarControl(c.id) }) {
                             Icon(Icons.Default.Delete, contentDescription = "Borrar")
                         }
                     }

@@ -79,6 +79,28 @@ object DateUtils {
     }
 
     /**
+     * Texto corto para un rango de días.
+     * Ejemplos: "15 oct 2026" · "1 oct – 31 oct 2026" · "20 dic 2025 – 5 ene 2026"
+     */
+    fun formatearRango(desde: LocalDate, hasta: LocalDate): String {
+        val conAnio = DateTimeFormatter.ofPattern("d MMM yyyy", localeMx)
+        val sinAnio = DateTimeFormatter.ofPattern("d MMM", localeMx)
+        return when {
+            desde == hasta -> desde.format(conAnio)
+            desde.year == hasta.year -> "${desde.format(sinAnio)} – ${hasta.format(conAnio)}"
+            else -> "${desde.format(conAnio)} – ${hasta.format(conAnio)}"
+        }.replace(".", "") // algunos dispositivos escriben "oct."
+    }
+
+    /**
+     * Convierte un LocalDate a los milisegundos que espera el DatePicker de Material3
+     * (medianoche UTC de ese día).
+     */
+    fun fechaAMillisDatePicker(fecha: LocalDate): Long {
+        return fecha.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
+    }
+
+    /**
      * Convierte los milisegundos que entrega el DatePicker de Material3
      * (medianoche UTC del día elegido) a LocalDate.
      */

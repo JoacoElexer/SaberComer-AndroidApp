@@ -8,16 +8,18 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.ControlClinicoDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.ControlClinicoRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.EstadoRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.LoginResponseDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PacienteDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PacienteRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.PaginaDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.RecordMedidasDto
+import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.RecordMedidasRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.RegistroRequestDto
 import vrz.JoacoVrz.sabercomer_androidapp.BackEnd.dto.UsuarioDto
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
-import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
 
 interface ApiService {
     // ===== GENERAL ===== //
@@ -105,44 +107,77 @@ interface ApiService {
     suspend fun deletePaciente(@Path("id") id: String): Response<Void>
 
     // ===== CONTROL CLINICO ===== //
-    // Obtener todos los controles clínicos
-    @GET("controlClinico")
-    suspend fun getControlesClinicos(): Response<List<ControlClinico>>
-    // Obtener una lista de controles clínicos por ID
+    // Controles de UN paciente, del más reciente al más antiguo
+    @GET("controlClinico/paciente/{idFicha}")
+    suspend fun getControlesDePaciente(
+        @Path("idFicha") idFicha: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 100
+    ): Response<PaginaDto<ControlClinicoDto>>
+    // Un control por su propio id
     @GET("controlClinico/{id}")
-    suspend fun getControlClinicoById(@Path("id") id: String): Response<List<ControlClinico>>
-    // Obtiene una lista de controles clínicos por fecha
+    suspend fun getControlClinicoById(@Path("id") id: String): Response<ControlClinicoDto>
+    // Controles de ese día ("AAAA-MM-DD") de TODOS los pacientes
     @GET("controlClinico/date/{fecha}")
-    suspend fun getControlClinicoByDate(@Path("fecha") fecha: String): Response<List<ControlClinico>>
-    // Obtiene una lista de controles clínicos por calificación
+    suspend fun getControlesByDate(
+        @Path("fecha") fecha: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 100
+    ): Response<PaginaDto<ControlClinicoDto>>
+    // Controles con esa calificación (0 a 10) de TODOS los pacientes
     @GET("controlClinico/rating/{calificacion}")
-    suspend fun getControlClinicoByRating(@Path("calificacion") calificacion: Int): Response<List<ControlClinico>>
-    // Crear un control clínico (Necesita que se le de el id de la ficha del paciente al que se le asigna)
-    @POST("controlClinico/{id}")
-    suspend fun createControlClinico(@Path("id") id: String, @Body controlClinico: ControlClinico): Response<ControlClinico>
+    suspend fun getControlesByRating(
+        @Path("calificacion") calificacion: Int,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 100
+    ): Response<PaginaDto<ControlClinicoDto>>
+    // Crear un control. OJO: el id de la URL es el de la ficha del paciente
+    @POST("controlClinico/{idFicha}")
+    suspend fun createControlClinico(
+        @Path("idFicha") idFicha: String,
+        @Body control: ControlClinicoRequestDto
+    ): Response<ControlClinicoDto>
+    // Actualizar un control (id del control)
     @PATCH("controlClinico/{id}")
-    suspend fun updateControlClinico(@Path("id") mongoId: String, @Body controlClinico: ControlClinico): Response<ControlClinico>
+    suspend fun updateControlClinico(
+        @Path("id") id: String,
+        @Body control: ControlClinicoRequestDto
+    ): Response<ControlClinicoDto>
+    // Eliminar un control (id del control)
     @DELETE("controlClinico/{id}")
-    suspend fun deleteControlClinico(@Path("id") mongoId: String): Response<Void>
+    suspend fun deleteControlClinico(@Path("id") id: String): Response<Void>
 
     // ===== RECORD DE MEDIDAS ===== //
-    // Obtener todos los registros de medidas
-    @GET("recordMedidas")
-    suspend fun getRecordMedidas(): Response<List<RecordMedidas>>
-    // Obtener un registro de medidas por ID
+    // Registros de UN paciente, del más reciente al más antiguo
+    @GET("recordMedidas/paciente/{idFicha}")
+    suspend fun getMedidasDePaciente(
+        @Path("idFicha") idFicha: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 100
+    ): Response<PaginaDto<RecordMedidasDto>>
+    // Un registro por su propio id
     @GET("recordMedidas/{id}")
-    suspend fun getRecordMedidasById(@Path("id") id: String): Response<List<RecordMedidas>>
-    // Obtener un registro de medidas por fecha
+    suspend fun getRecordMedidasById(@Path("id") id: String): Response<RecordMedidasDto>
+    // Registros de ese día ("AAAA-MM-DD") de TODOS los pacientes
     @GET("recordMedidas/date/{fecha}")
-    suspend fun getRecordMedidasByDate(@Path("fecha") fecha: String): Response<List<RecordMedidas>>
-    // Crear un registro de medidas (Necesita que se le de el id de la ficha del paciente al que se le asigna)
-    @POST("recordMedidas/{id}")
-    suspend fun createRecordMedidas(@Path("id") id: String, @Body recordMedidas: RecordMedidas): Response<RecordMedidas>
-    // Actualizar un registro de medidas
+    suspend fun getMedidasByDate(
+        @Path("fecha") fecha: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 100
+    ): Response<PaginaDto<RecordMedidasDto>>
+    // Crear un registro. OJO: el id de la URL es el de la ficha del paciente
+    @POST("recordMedidas/{idFicha}")
+    suspend fun createRecordMedidas(
+        @Path("idFicha") idFicha: String,
+        @Body medidas: RecordMedidasRequestDto
+    ): Response<RecordMedidasDto>
+    // Actualizar un registro (id del registro)
     @PATCH("recordMedidas/{id}")
-    suspend fun updateRecordMedidas(@Path("id") mongoId: String, @Body recordMedidas: RecordMedidas): Response<RecordMedidas>
-    // Eliminar un registro de medidas
+    suspend fun updateRecordMedidas(
+        @Path("id") id: String,
+        @Body medidas: RecordMedidasRequestDto
+    ): Response<RecordMedidasDto>
+    // Eliminar un registro (id del registro)
     @DELETE("recordMedidas/{id}")
-    suspend fun deleteRecordMedidas(@Path("id") mongoId: String): Response<Void>
-
+    suspend fun deleteRecordMedidas(@Path("id") id: String): Response<Void>
 }

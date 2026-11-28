@@ -43,8 +43,8 @@ fun TestMedidasScreen(viewModel: RecordMedidasViewModel) {
         Button(
             onClick = {
                 val dummy = RecordMedidas(
-                    mongoId = "",
-                    id = pacienteIdInput,
+                    id = "",
+                    pacienteId = pacienteIdInput,
                     fecha = "2023-12-05",
                     medidas = MedidasCorporales(
                         busto = 90.0, abdomenAlto = 80.0, ombligo = 85.0, cadera = 100.0
@@ -67,7 +67,7 @@ fun TestMedidasScreen(viewModel: RecordMedidasViewModel) {
                             Text("Fecha: ${m.fecha}")
                             Text("Cintura (Ombligo): ${m.medidas?.ombligo} cm")
                         }
-                        IconButton(onClick = { viewModel.borrarMedida(m.mongoId) }) {
+                        IconButton(onClick = { viewModel.borrarMedida(m.id) }) {
                             Icon(Icons.Default.Delete, contentDescription = "Borrar")
                         }
                     }

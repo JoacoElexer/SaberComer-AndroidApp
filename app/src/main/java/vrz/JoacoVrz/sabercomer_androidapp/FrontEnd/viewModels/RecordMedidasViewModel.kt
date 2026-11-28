@@ -3,15 +3,33 @@ package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RangoFechas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RecordMedidas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.repository.SaberComerRepository
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.Resource
 
 class RecordMedidasViewModel(private val repository: SaberComerRepository) : ViewModel() {
-    private val _medidasList = MutableStateFlow<List<RecordMedidas>>(emptyList())
-    val medidasList: StateFlow<List<RecordMedidas>> = _medidasList
+    // Historial completo del paciente, tal como llega de la API
+    private val _todasLasMedidas = MutableStateFlow<List<RecordMedidas>>(emptyList())
+
+    // Rango de fechas elegido (null = sin filtro)
+    private val _rangoFechas = MutableStateFlow<RangoFechas?>(null)
+    val rangoFechas: StateFlow<RangoFechas?> = _rangoFechas
+
+    // Lo que se muestra: el historial filtrado por el rango, en el teléfono
+    val medidasList: StateFlow<List<RecordMedidas>> =
+        combine(_todasLasMedidas, _rangoFechas) { lista, rango ->
+            if (rango == null) lista else lista.filter { rango.contiene(it.fecha) }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val totalMedidas: StateFlow<Int> =
+        _todasLasMedidas.map { it.size }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
@@ -32,7 +50,7 @@ class RecordMedidasViewModel(private val repository: SaberComerRepository) : Vie
         viewModelScope.launch {
             _isLoading.value = true
             when (val result = repository.getMedidasDePaciente(pacienteId)) {
-                is Resource.Success -> _medidasList.value = result.data ?: emptyList()
+                is Resource.Success -> _todasLasMedidas.value = result.data ?: emptyList()
                 is Resource.Error -> _errorMessage.value = result.message
                 else -> {}
             }
@@ -40,8 +58,17 @@ class RecordMedidasViewModel(private val repository: SaberComerRepository) : Vie
         }
     }
 
+    // ===== Filtro por fecha (no llama a la API) ===== //
+    fun aplicarRangoFechas(rango: RangoFechas) {
+        _rangoFechas.value = rango
+    }
+
+    fun quitarRangoFechas() {
+        _rangoFechas.value = null
+    }
+
     fun crearMedida(medidas: RecordMedidas) {
-        val pId = currentPacienteId ?: medidas.id
+        val pId = currentPacienteId ?: medidas.pacienteId
         if (pId.isBlank()) {
             _errorMessage.value = "Error: No hay paciente seleccionado"
             return
@@ -64,8 +91,7 @@ class RecordMedidasViewModel(private val repository: SaberComerRepository) : Vie
     fun actualizarMedida(medidas: RecordMedidas) {
         viewModelScope.launch {
             _isLoading.value = true
-            // Usamos mongoId para el update
-            when (val result = repository.actualizarRecordMedidas(medidas.mongoId, medidas)) {
+            when (val result = repository.actualizarRecordMedidas(medidas.id, medidas)) {
                 is Resource.Success -> {
                     _successMessage.value = "Medidas actualizadas"
                     currentPacienteId?.let { cargarMedidas(it) }
@@ -77,11 +103,10 @@ class RecordMedidasViewModel(private val repository: SaberComerRepository) : Vie
         }
     }
 
-    fun borrarMedida(mongoId: String) {
+    fun borrarMedida(id: String) {
         viewModelScope.launch {
             _isLoading.value = true
-            // Usamos mongoId para el delete
-            when (val result = repository.borrarRecordMedidas(mongoId)) {
+            when (val result = repository.borrarRecordMedidas(id)) {
                 is Resource.Success -> {
                     _successMessage.value = "Registro eliminado"
                     currentPacienteId?.let { cargarMedidas(it) }

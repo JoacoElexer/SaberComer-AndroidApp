@@ -1,15 +1,16 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models
 
-import com.google.gson.annotations.SerializedName
-
+// Modelo de registro de medidas que usa la app.
+// Lo que llega de la API es RecordMedidasDto (BackEnd/dto) y se convierte con aRecordMedidas().
 data class RecordMedidas(
-    @SerializedName("_id") val mongoId: String,
-    val id: String,
-    val fecha: String,
+    val id: String,            // UUID del registro ("" si es nuevo)
+    val pacienteId: String,    // UUID de la ficha del paciente
+    val fecha: String,         // ISO desde la API, "AAAA-MM-DD" al enviar
     val medidas: MedidasCorporales?,
     val observaciones: String?
 )
 
+// Medidas en cm
 data class MedidasCorporales(
     val busto: Double?,
     val abdomenAlto: Double?,

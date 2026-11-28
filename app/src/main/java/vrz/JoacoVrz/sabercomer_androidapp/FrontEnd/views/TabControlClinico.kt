@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.BarraFiltroFechas
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.SelectorRangoFechas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.ConfirmacionDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.OpcionesControl
@@ -68,6 +70,9 @@ fun TabControlClinico(
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val successMessage by viewModel.successMessage.collectAsStateWithLifecycle()
     val mostrarSheet by viewModel.mostrarBottomSheet.collectAsStateWithLifecycle()
+    val rangoFechas by viewModel.rangoFechas.collectAsStateWithLifecycle()
+    val totalControles by viewModel.totalControles.collectAsStateWithLifecycle()
+    var mostrarSelectorFechas by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -91,29 +96,58 @@ fun TabControlClinico(
         return
     }
 
-    if (controles.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("No hay controles registrados.", color = Color.Gray)
-        }
-    } else {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                top = 12.dp, bottom = 80.dp
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Filtro por fecha: solo tiene sentido si hay registros
+        if (totalControles > 0) {
+            BarraFiltroFechas(
+                rango = rangoFechas,
+                visibles = controles.size,
+                total = totalControles,
+                nombreRegistros = "controles",
+                onAbrirSelector = { mostrarSelectorFechas = true },
+                onQuitarFiltro = viewModel::quitarRangoFechas
             )
-        ) {
-            items(controles) { control ->
-                ControlClinicoCard(
-                    control = control,
-                    onEditClick = {
-                        controlEditando = control
-                        viewModel.mostrarBottomSheet()
-                    },
-                    onDeleteClick = { controlAEliminar = control }
+        }
+
+        if (controles.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    if (rangoFechas != null) "No hay controles en ese rango de fechas."
+                    else "No hay controles registrados.",
+                    color = Color.Gray
                 )
             }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    top = 12.dp, bottom = 80.dp
+                )
+            ) {
+                items(controles, key = { it.id }) { control ->
+                    ControlClinicoCard(
+                        control = control,
+                        onEditClick = {
+                            controlEditando = control
+                            viewModel.mostrarBottomSheet()
+                        },
+                        onDeleteClick = { controlAEliminar = control }
+                    )
+                }
+            }
         }
+    }
+
+    if (mostrarSelectorFechas) {
+        SelectorRangoFechas(
+            rangoInicial = rangoFechas,
+            onConfirmar = { rango ->
+                mostrarSelectorFechas = false
+                viewModel.aplicarRangoFechas(rango)
+            },
+            onCancelar = { mostrarSelectorFechas = false }
+        )
     }
 
     // Bottom Sheet — nuevo o editar
@@ -154,7 +188,7 @@ fun TabControlClinico(
             titulo = "Eliminar control",
             mensaje = "¿Eliminar el control del ${DateUtils.formatearFecha(controlAEliminar!!.fecha)}?",
             onConfirmar = {
-                viewModel.borrarControl(controlAEliminar!!.mongoId)
+                viewModel.borrarControl(controlAEliminar!!.id)
                 controlAEliminar = null
             },
             onCancelar = { controlAEliminar = null }
@@ -280,7 +314,7 @@ private fun ControlClinicoForm(
     val today = LocalDate.now().toString()
 
     var fecha by remember {
-        mutableStateOf(controlExistente?.fecha?.substring(0, 10) ?: today)
+        mutableStateOf(controlExistente?.let { DateUtils.isoAFechaLocal(it.fecha) } ?: today)
     }
     var peso by remember {
         mutableStateOf(controlExistente?.peso?.toString() ?: "")
@@ -438,8 +472,8 @@ private fun ControlClinicoForm(
                     onClick = {
                         onGuardar(
                             ControlClinico(
-                                mongoId = controlExistente?.mongoId ?: "",
-                                id = pacienteId,
+                                id = controlExistente?.id ?: "",
+                                pacienteId = pacienteId,
                                 fecha = fecha,
                                 peso = peso.toDoubleOrNull(),
                                 guia = guia,

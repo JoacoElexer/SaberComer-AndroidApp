@@ -1,16 +1,16 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models
 
-import com.google.gson.annotations.SerializedName
-
+// Modelo de control clínico que usa la app.
+// Lo que llega de la API es ControlClinicoDto (BackEnd/dto) y se convierte con aControlClinico().
 data class ControlClinico(
-    @SerializedName("_id") val mongoId: String,
-    val id: String,
-    val fecha: String,
+    val id: String,            // UUID del control ("" si es nuevo)
+    val pacienteId: String,    // UUID de la ficha del paciente
+    val fecha: String,         // ISO desde la API, "AAAA-MM-DD" al enviar
     val peso: Double?,
     val tx: String?,
     val guia: String?,
     val observaciones: String?,
-    val calificacion: Int?,
+    val calificacion: Int?,    // 0 a 10
     val opcionesControl: OpcionesControl?
 )
 

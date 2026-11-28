@@ -1,0 +1,167 @@
+package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.RangoFechas
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
+
+private val ColorPrimario = Color(0xFF006192)
+
+/**
+ * Barra sobre la lista de un historial: botón para filtrar por fecha
+ * (o el rango elegido con una ✕ para quitarlo) y el contador "3 de 12".
+ */
+@Composable
+fun BarraFiltroFechas(
+    rango: RangoFechas?,
+    visibles: Int,
+    total: Int,
+    nombreRegistros: String,       // "controles", "registros"
+    onAbrirSelector: () -> Unit,
+    onQuitarFiltro: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (rango == null) {
+            AssistChip(
+                onClick = onAbrirSelector,
+                label = { Text("Filtrar por fecha", fontSize = 12.sp) },
+                leadingIcon = {
+                    Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                },
+                colors = AssistChipDefaults.assistChipColors(
+                    containerColor = Color.White,
+                    labelColor = ColorPrimario,
+                    leadingIconContentColor = ColorPrimario
+                )
+            )
+        } else {
+            InputChip(
+                selected = true,
+                onClick = onAbrirSelector, // tocar el chip cambia el rango; la ✕ lo quita
+                label = {
+                    Text(DateUtils.formatearRango(rango.desde, rango.hasta), fontSize = 12.sp)
+                },
+                leadingIcon = {
+                    Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                },
+                trailingIcon = {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = "Quitar filtro de fecha",
+                        modifier = Modifier
+                            .size(18.dp)
+                            .clickable(onClick = onQuitarFiltro)
+                    )
+                },
+                colors = InputChipDefaults.inputChipColors(
+                    selectedContainerColor = ColorPrimario,
+                    selectedLabelColor = Color.White,
+                    selectedLeadingIconColor = Color.White,
+                    selectedTrailingIconColor = Color.White
+                )
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        Text(
+            text = if (rango == null) "$total $nombreRegistros" else "$visibles de $total $nombreRegistros",
+            color = Color.Gray,
+            fontSize = 12.sp
+        )
+    }
+}
+
+/**
+ * Calendario para elegir un rango de días.
+ * - Para un solo día: tocar el mismo día dos veces, o tocarlo una vez y presionar Aceptar.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SelectorRangoFechas(
+    rangoInicial: RangoFechas?,
+    onConfirmar: (RangoFechas) -> Unit,
+    onCancelar: () -> Unit
+) {
+    val estado = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = rangoInicial?.desde?.let { DateUtils.fechaAMillisDatePicker(it) },
+        initialSelectedEndDateMillis = rangoInicial?.hasta?.let { DateUtils.fechaAMillisDatePicker(it) }
+    )
+    val colores = DatePickerDefaults.colors(
+        containerColor = Color.White,
+        selectedDayContainerColor = ColorPrimario,
+        dayInSelectionRangeContainerColor = ColorPrimario.copy(alpha = 0.15f),
+        todayDateBorderColor = ColorPrimario,
+        todayContentColor = ColorPrimario
+    )
+
+    DatePickerDialog(
+        onDismissRequest = onCancelar,
+        confirmButton = {
+            TextButton(
+                enabled = estado.selectedStartDateMillis != null,
+                onClick = {
+                    val inicio = estado.selectedStartDateMillis ?: return@TextButton
+                    // Sin fin elegido = un solo día
+                    val fin = estado.selectedEndDateMillis ?: inicio
+                    onConfirmar(
+                        RangoFechas.crear(
+                            DateUtils.millisDatePickerAFecha(inicio),
+                            DateUtils.millisDatePickerAFecha(fin)
+                        )
+                    )
+                }
+            ) { Text("Aceptar", color = ColorPrimario) }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancelar) { Text("Cancelar", color = Color.Gray) }
+        },
+        colors = colores
+    ) {
+        DateRangePicker(
+            state = estado,
+            showModeToggle = false,
+            colors = colores,
+            title = {
+                Text(
+                    "Elige el rango (toca dos veces el mismo día para uno solo)",
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp)
+                )
+            },
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
