@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.InputComponent
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.PwInputComponent
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.MensajesDeEspera
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.navigation.Screen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.LoginViewModel
 import vrz.JoacoVrz.sabercomer_androidapp.R
@@ -169,7 +170,12 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel, onLogin
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(40.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
+                    MensajesDeEspera(
+                        activo = state is LoginViewModel.LoginState.Loading,
+                        color = Color.LightGray
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
                     Row {
                         Text(
                             "¿No estás registrado?",

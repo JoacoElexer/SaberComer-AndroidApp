@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.InputComponent
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.MensajesDeEspera
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.PwInputComponent
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.RegisterViewModel
 
@@ -178,7 +179,12 @@ fun RegisterScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+            MensajesDeEspera(
+                activo = state is RegisterViewModel.RegisterState.Loading,
+                color = Color.LightGray
+            )
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row {
                 Text("¿Ya tienes cuenta?", color = Color.White)

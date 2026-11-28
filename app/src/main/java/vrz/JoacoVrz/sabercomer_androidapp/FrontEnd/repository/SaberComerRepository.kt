@@ -29,6 +29,17 @@ class SaberComerRepository(
     private val api: ApiService,
     private val sessionManager: SessionManager
 ) {
+    // ===== GENERAL ===== //
+    // Render (plan gratuito) se duerme sin uso: una petición a /health lo despierta.
+    // No importa la respuesta; solo se dispara para ganar tiempo antes del login.
+    suspend fun despertarServidor() {
+        try {
+            api.health()
+        } catch (e: Exception) {
+            Log.d("REPOSITORY", "El servidor aún no responde: ${e.message}")
+        }
+    }
+
     // ===== SESIÓN ===== //
     suspend fun login(correo: String, password: String): Resource<Usuario> {
         val resultado = safeApiCall {
