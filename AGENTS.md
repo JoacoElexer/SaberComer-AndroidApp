@@ -242,7 +242,42 @@ Login con cuenta pendiente o rechazada → 403 con mensaje de la API
 - [ ] Fix definitivo de `ModalBottomSheet`
 - [ ] URL de producción cuando se despliegue
 - [ ] Portal web React/Astro
-- [ ] Modo offline (Room DB; el JWT se puede verificar sin conexión con `GET /users/public-key`)
+- [ ] Modo sin conexión con sincronización (ver "Plan acordado"; el JWT se puede verificar sin conexión con `GET /users/public-key`)
+- [ ] Papelera de reciclaje de pacientes (ver "Plan acordado")
+- [ ] Notificaciones del sistema con interruptores en Mi cuenta (ver "Plan acordado")
+
+---
+
+## Plan acordado (sin construir todavía)
+
+Decisiones tomadas con Joaco el 2026-11-28. No volver a discutir lo ya decidido; solo preguntar lo marcado como pendiente.
+
+### Modo sin conexión — opción B (app + cambios pequeños en la API)
+- **API:**
+  - Aceptar el UUID generado en el teléfono al crear (hoy lo ignora y genera el suyo).
+  - Permitir pedir solo cambios: `?actualizadoDesde=<fecha>` (con `updatedAt`).
+  - Borrado lógico (`deletedAt`) en lugar de borrado real en cascada.
+- **App:**
+  - Room como fuente de verdad: las pantallas leen de la base local (buscador y filtros funcionan sin red).
+  - Cola de cambios pendientes, enviados en el orden en que se hicieron.
+  - Sincronización con WorkManager al volver la red, aunque la app esté cerrada.
+  - Barra discreta: "Sin conexión · N cambios pendientes" / "Sincronizado".
+  - Sesión: entra sin red si ya hubo login; el primer login y la renovación del token (7 días) necesitan conexión.
+- **Conflictos:** gana el último en guardar, pero antes de enviar una edición se compara el `updatedAt` del servidor; si cambió, se avisa en lugar de sobrescribir.
+- **Alcance propuesto (pendiente de confirmar):** ver y buscar pacientes, y CRUD de fichas, controles y medidas sin conexión. Registro, aprobación de cuentas y cambio de contraseña solo en línea.
+- **Fases:** Room → escritura local y cola → sincronización con WorkManager → barra de estado → conflictos y pruebas.
+
+### Papelera de reciclaje
+- Los pacientes eliminados van a una papelera y se pueden recuperar con sus controles y medidas (se apoya en el borrado lógico).
+- **Pendiente:** cuánto tiempo se guardan y quién puede restaurar o vaciar la papelera.
+
+### Usuarios simultáneos
+- Máximo 5 (caso rarísimo); lo normal es 1 o 2.
+
+### Notificaciones
+- Se activan y desactivan desde **Mi cuenta**.
+- **Pendiente:** revisar los detalles. Candidatas: solicitudes de cuenta (admin), cambios sin sincronizar, conflictos, sesión por vencer, pacientes sin seguimiento (días por definir), "tu cuenta fue aprobada" (requeriría Firebase o correo).
+- Propuesta técnica: empezar con WorkManager (revisión periódica, solo con red) y canales separados; Firebase solo si hace falta. Pedir el permiso de Android 13+ en un momento con sentido, no al abrir la app.
 
 ---
 
