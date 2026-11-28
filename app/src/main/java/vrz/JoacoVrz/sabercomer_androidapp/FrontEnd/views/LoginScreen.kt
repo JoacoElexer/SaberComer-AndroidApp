@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -83,7 +84,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel, onLogin
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.coloresApp.fondo)
     ){
         Column (
             modifier = Modifier
@@ -118,7 +119,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel, onLogin
                     .weight(2f)
                     .fillMaxSize()
                     .background(
-                        color = Color(0xFF292929),
+                        color = MaterialTheme.coloresApp.fondoAcceso,
                         shape = RoundedCornerShape(
                             topStart = 60.dp,
                             topEnd = 0.dp,
@@ -184,7 +185,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel, onLogin
                         Spacer(modifier = Modifier.width(7.dp))
                         Text(
                             text = "registrate",
-                            color = Color(0xFF2153A7),
+                            color = MaterialTheme.coloresApp.enlace,
                             modifier = Modifier
                                 .clickable {
                                     navController.navigate(Screen.Registro.route)

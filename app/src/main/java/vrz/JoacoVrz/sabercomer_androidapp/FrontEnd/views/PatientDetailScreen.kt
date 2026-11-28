@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import android.graphics.drawable.Icon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -96,11 +97,11 @@ fun PatientDetailScreen(
     }
 
     val headerBackground = Brush.verticalGradient(
-        colors = listOf(Color(0xFF006192), Color(0xFF5ABDEF))
+        colors = listOf(MaterialTheme.coloresApp.encabezadoInicio, MaterialTheme.coloresApp.encabezadoFin)
     )
-    val contentBackground = Color(0xFF5ABDEF)
+    val contentBackground = MaterialTheme.coloresApp.encabezadoFin
     val fabGradient = Brush.verticalGradient(
-        colors = listOf(Color(0xFF006192), Color(0xFF5ABDEF))
+        colors = listOf(MaterialTheme.coloresApp.encabezadoInicio, MaterialTheme.coloresApp.encabezadoFin)
     )
 
     LaunchedEffect(pacienteId) {
@@ -144,7 +145,7 @@ fun PatientDetailScreen(
                             onClick = {
                                 if (isEditing) onSave() else isEditing = true
                             },
-                            containerColor = Color(0xFF006192),
+                            containerColor = MaterialTheme.coloresApp.primario,
                             contentColor = Color.White,
                             shape = MaterialTheme.shapes.extraLarge
                         ) {
@@ -158,7 +159,7 @@ fun PatientDetailScreen(
                 1 -> {
                     FloatingActionButton(
                         onClick = { ccViewModel.mostrarBottomSheet() },
-                        containerColor = Color(0xFF006192),
+                        containerColor = MaterialTheme.coloresApp.primario,
                         contentColor = Color.White,
                         shape = MaterialTheme.shapes.extraLarge
                     ) {
@@ -168,7 +169,7 @@ fun PatientDetailScreen(
                 2 -> {
                     FloatingActionButton(
                         onClick = { rmViewModel.mostrarBottomSheet() },
-                        containerColor = Color(0xFF006192),
+                        containerColor = MaterialTheme.coloresApp.primario,
                         contentColor = Color.White,
                         shape = MaterialTheme.shapes.extraLarge
                     ) {
@@ -179,7 +180,7 @@ fun PatientDetailScreen(
         }
     ) { paddingValues ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(paddingValues).background(Color.White)
+            modifier = Modifier.fillMaxSize().padding(paddingValues).background(MaterialTheme.coloresApp.fondo)
         ) {
 
             Box(
@@ -208,17 +209,17 @@ fun PatientDetailScreen(
             {
                 Column(
                     modifier = Modifier
-                        .background(Color.White, shape = RoundedCornerShape(topStart = 50.dp))
+                        .background(MaterialTheme.coloresApp.fondo, shape = RoundedCornerShape(topStart = 50.dp))
                         .fillMaxSize()
                 ) {
                     TabRow(
                         selectedTabIndex = tabSeleccionada,
-                        containerColor = Color.White,
-                        contentColor = Color(0xFF006192),
+                        containerColor = MaterialTheme.coloresApp.superficie,
+                        contentColor = MaterialTheme.coloresApp.primario,
                         indicator = { tabPositions ->
                             TabRowDefaults.Indicator(
                                 modifier = Modifier.tabIndicatorOffset(tabPositions[tabSeleccionada]),
-                                color = Color(0xFF006192)
+                                color = MaterialTheme.coloresApp.primario
                             )
                         }
                     ) {
@@ -230,7 +231,7 @@ fun PatientDetailScreen(
                                     Text(
                                         text = titulo,
                                         color = if (tabSeleccionada == index)
-                                            Color(0xFF006192) else Color.Gray,
+                                            MaterialTheme.coloresApp.primario else MaterialTheme.coloresApp.textoSecundario,
                                         fontWeight = if (tabSeleccionada == index)
                                             FontWeight.Bold else FontWeight.Normal
                                     )
@@ -345,7 +346,7 @@ fun DetallesDeFicha(
     }
 
     Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp).background(Color.Transparent, shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp))) {
-        Text("Información Básica", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color.Black)
+        Text("Información Básica", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.coloresApp.texto)
         Divider(modifier = Modifier.padding(vertical = 4.dp))
 
         // --- CAMPOS EDITABLES ---
@@ -628,7 +629,7 @@ fun InputText(
     error: String? = null,
     onValueChange: (String) -> Unit
 ) {
-    val primaryColor = Color(0xFF006192)
+    val primaryColor = MaterialTheme.coloresApp.primario
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -640,17 +641,17 @@ fun InputText(
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
-            errorContainerColor = Color.White,
-            errorTextColor = Color.Black,
-            disabledContainerColor = Color.LightGray.copy(alpha = 0.3f),
-            focusedTextColor = Color.Black,
-            unfocusedTextColor = Color.Black,
+            focusedContainerColor = MaterialTheme.coloresApp.superficie,
+            unfocusedContainerColor = MaterialTheme.coloresApp.superficie,
+            errorContainerColor = MaterialTheme.coloresApp.superficie,
+            errorTextColor = MaterialTheme.coloresApp.texto,
+            disabledContainerColor = MaterialTheme.coloresApp.borde.copy(alpha = 0.3f),
+            focusedTextColor = MaterialTheme.coloresApp.texto,
+            unfocusedTextColor = MaterialTheme.coloresApp.texto,
             focusedLabelColor = primaryColor,
-            unfocusedLabelColor = Color.Gray,
+            unfocusedLabelColor = MaterialTheme.coloresApp.textoSecundario,
             focusedBorderColor = primaryColor,
-            unfocusedBorderColor = Color.LightGray
+            unfocusedBorderColor = MaterialTheme.coloresApp.borde
         )
     )
 }
@@ -708,18 +709,18 @@ fun SwitchCampo(label: String, checked: Boolean, enabled: Boolean = true, onChec
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = Color.Black)
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.coloresApp.texto)
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
-                checkedTrackColor = Color(0xFF006192),
+                checkedTrackColor = MaterialTheme.coloresApp.primario,
                 uncheckedThumbColor = Color.White,
-                uncheckedTrackColor = Color.LightGray,
-                disabledCheckedTrackColor = Color(0xFF006192).copy(alpha = 0.4f),
-                disabledUncheckedTrackColor = Color.LightGray.copy(alpha = 0.4f)
+                uncheckedTrackColor = MaterialTheme.coloresApp.borde,
+                disabledCheckedTrackColor = MaterialTheme.coloresApp.primario.copy(alpha = 0.4f),
+                disabledUncheckedTrackColor = MaterialTheme.coloresApp.borde.copy(alpha = 0.4f)
             )
         )
     }
@@ -731,8 +732,8 @@ fun CampoSoloLectura(label: String, value: String) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = Color.Black)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = Color.Black)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.coloresApp.texto)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.coloresApp.texto)
     }
 }
 
@@ -749,18 +750,18 @@ fun SeccionExpandible(
             .padding(vertical = 4.dp),
         onClick = { expandido = !expandido }, // Al tocar la tarjeta se abre/cierra
         colors = CardDefaults.cardColors(
-            containerColor = Color.White,
-            contentColor = Color.Black
+            containerColor = MaterialTheme.coloresApp.superficie,
+            contentColor = MaterialTheme.coloresApp.texto
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = titulo, style = MaterialTheme.typography.titleMedium, color = Color.Black)
+                Text(text = titulo, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.coloresApp.texto)
                 Spacer(modifier = Modifier.weight(1f))
                 Icon(
                     imageVector = if (expandido) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                     contentDescription = null,
-                    tint = Color.Black
+                    tint = MaterialTheme.coloresApp.texto
                 )
             }
             if (expandido) {

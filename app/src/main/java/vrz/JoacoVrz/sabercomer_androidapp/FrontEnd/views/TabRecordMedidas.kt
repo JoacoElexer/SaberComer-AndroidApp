@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,7 +116,7 @@ fun TabRecordMedidas(
                 Text(
                     if (rangoFechas != null) "No hay medidas en ese rango de fechas."
                     else "No hay medidas registradas.",
-                    color = Color.Gray
+                    color = MaterialTheme.coloresApp.textoSecundario
                 )
             }
         } else {
@@ -158,7 +159,7 @@ fun TabRecordMedidas(
                 medidaEditando = null
             },
             sheetState = sheetState,
-            containerColor = Color.White,
+            containerColor = MaterialTheme.coloresApp.superficie,
             // El botón del sistema para bajar el teclado envía "atrás"; si el sheet lo
             // escucha, se cierra junto con el teclado. Así solo se baja el teclado.
             properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false)
@@ -214,12 +215,12 @@ private fun RecordMedidasCard(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
-    val primaryColor = Color(0xFF006192)
+    val primaryColor = MaterialTheme.coloresApp.primario
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.coloresApp.superficie),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -239,12 +240,12 @@ private fun RecordMedidasCard(
                         Icon(Icons.Default.Edit, contentDescription = "Editar", tint = primaryColor)
                     }
                     IconButton(onClick = onDeleteClick) {
-                        Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = Color.Red)
+                        Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = MaterialTheme.coloresApp.peligro)
                     }
                 }
             }
 
-            Divider(color = Color.LightGray, thickness = 0.5.dp)
+            Divider(color = MaterialTheme.coloresApp.borde, thickness = 0.5.dp)
             Spacer(modifier = Modifier.height(8.dp))
 
             val m = medida.medidas
@@ -265,7 +266,7 @@ private fun RecordMedidasCard(
                 Text(
                     "\"${medida.observaciones}\"",
                     fontSize = 12.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.coloresApp.textoSecundario,
                     fontWeight = FontWeight.Light
                 )
             }
@@ -280,9 +281,9 @@ private fun MedidaItem(label: String, valor: Double?) {
             text = valor?.let { "$it" } ?: "-",
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black
+            color = MaterialTheme.coloresApp.texto
         )
-        Text(text = label, fontSize = 11.sp, color = Color.Gray)
+        Text(text = label, fontSize = 11.sp, color = MaterialTheme.coloresApp.textoSecundario)
     }
 }
 
@@ -293,7 +294,7 @@ private fun RecordMedidasForm(
     onGuardar: (RecordMedidas) -> Unit,
     onCancelar: () -> Unit
 ) {
-    val primaryColor = Color(0xFF006192)
+    val primaryColor = MaterialTheme.coloresApp.primario
     val today = LocalDate.now().toString()
 
     var fecha by remember {
@@ -316,16 +317,16 @@ private fun RecordMedidasForm(
     } else emptyMap()
 
     val textFieldColors = OutlinedTextFieldDefaults.colors(
-        errorContainerColor = Color.White,
-        errorTextColor = Color.Black,
+        errorContainerColor = MaterialTheme.coloresApp.superficie,
+        errorTextColor = MaterialTheme.coloresApp.texto,
         focusedBorderColor = primaryColor,
-        unfocusedBorderColor = Color.LightGray,
+        unfocusedBorderColor = MaterialTheme.coloresApp.borde,
         focusedLabelColor = primaryColor,
-        unfocusedLabelColor = Color.Gray,
-        focusedTextColor = Color.Black,
-        unfocusedTextColor = Color.Black,
-        focusedContainerColor = Color.White,
-        unfocusedContainerColor = Color.White
+        unfocusedLabelColor = MaterialTheme.coloresApp.textoSecundario,
+        focusedTextColor = MaterialTheme.coloresApp.texto,
+        unfocusedTextColor = MaterialTheme.coloresApp.texto,
+        focusedContainerColor = MaterialTheme.coloresApp.superficie,
+        unfocusedContainerColor = MaterialTheme.coloresApp.superficie
     )
 
     Column(
@@ -338,7 +339,7 @@ private fun RecordMedidasForm(
             text = if (medidaExistente != null) "Editar Medidas" else "Nuevas Medidas",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = Color.Black
+            color = MaterialTheme.coloresApp.texto
         )
         CampoFecha(
             label = "Fecha de las medidas",
@@ -426,7 +427,7 @@ private fun RecordMedidasForm(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             TextButton(onClick = onCancelar, modifier = Modifier.weight(1f)) {
-                Text("Cancelar", color = Color.Gray)
+                Text("Cancelar", color = MaterialTheme.coloresApp.textoSecundario)
             }
             Button(
                 onClick = {

@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,11 +96,11 @@ fun CrearPacienteScreen(navController: NavController, viewModel: PatientsViewMod
     val successMessage by viewModel.successMessage.collectAsStateWithLifecycle()
 
     val headerBackground = Brush.verticalGradient(
-        colors = listOf(Color(0xFF006192), Color(0xFF5ABDEF))
+        colors = listOf(MaterialTheme.coloresApp.encabezadoInicio, MaterialTheme.coloresApp.encabezadoFin)
     )
-    val contentBackground = Color(0xFF5ABDEF)
+    val contentBackground = MaterialTheme.coloresApp.encabezadoFin
     val fabGradient = Brush.verticalGradient(
-        colors = listOf(Color(0xFF006192), Color(0xFF5ABDEF))
+        colors = listOf(MaterialTheme.coloresApp.encabezadoInicio, MaterialTheme.coloresApp.encabezadoFin)
     )
 
     // Después del primer intento de guardar, los errores se recalculan mientras se escribe
@@ -130,7 +131,7 @@ fun CrearPacienteScreen(navController: NavController, viewModel: PatientsViewMod
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onSave,
-                containerColor = Color(0xFF006192), // Color sólido para evitar el cuadro blanco
+                containerColor = MaterialTheme.coloresApp.primario, // Color sólido para evitar el cuadro blanco
                 contentColor = Color.White,
                 shape = MaterialTheme.shapes.extraLarge
             ) {
@@ -139,7 +140,7 @@ fun CrearPacienteScreen(navController: NavController, viewModel: PatientsViewMod
         }
     ) { paddingValues ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(paddingValues).background(Color.White)
+            modifier = Modifier.fillMaxSize().padding(paddingValues).background(MaterialTheme.coloresApp.fondo)
         ) {
             // HEADER
             Box(
@@ -158,7 +159,7 @@ fun CrearPacienteScreen(navController: NavController, viewModel: PatientsViewMod
             ) {
                 Column(
                     modifier = Modifier
-                        .background(Color.White, shape = RoundedCornerShape(topStart = 50.dp))
+                        .background(MaterialTheme.coloresApp.fondo, shape = RoundedCornerShape(topStart = 50.dp))
                         .fillMaxSize()
                         .padding(top = 16.dp)
                 ) {

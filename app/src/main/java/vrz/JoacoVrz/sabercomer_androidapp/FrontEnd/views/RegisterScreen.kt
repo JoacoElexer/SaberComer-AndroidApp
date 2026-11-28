@@ -1,5 +1,7 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +84,7 @@ fun RegisterScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF292929))
+            .background(MaterialTheme.coloresApp.fondoAcceso)
     ) {
         Column(
             modifier = Modifier
@@ -191,7 +193,7 @@ fun RegisterScreen(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Inicia sesión",
-                    color = Color(0xFF2153A7),
+                    color = MaterialTheme.coloresApp.enlace,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable {
                         navController.popBackStack()

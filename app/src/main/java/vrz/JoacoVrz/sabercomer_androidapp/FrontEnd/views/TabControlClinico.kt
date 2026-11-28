@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -117,7 +118,7 @@ fun TabControlClinico(
                 Text(
                     if (rangoFechas != null) "No hay controles en ese rango de fechas."
                     else "No hay controles registrados.",
-                    color = Color.Gray
+                    color = MaterialTheme.coloresApp.textoSecundario
                 )
             }
         } else {
@@ -163,7 +164,7 @@ fun TabControlClinico(
                 controlEditando = null
             },
             sheetState = sheetState,
-            containerColor = Color.White,
+            containerColor = MaterialTheme.coloresApp.superficie,
             // El botón del sistema para bajar el teclado envía "atrás"; si el sheet lo
             // escucha, se cierra junto con el teclado. Así solo se baja el teclado.
             properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false)
@@ -221,12 +222,12 @@ private fun ControlClinicoCard(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
-    val primaryColor = Color(0xFF006192)
+    val primaryColor = MaterialTheme.coloresApp.primario
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.coloresApp.superficie),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -249,12 +250,12 @@ private fun ControlClinicoCard(
                     }
                     IconButton(onClick = onDeleteClick) {
                         Icon(Icons.Default.Delete, contentDescription = "Eliminar",
-                            tint = Color.Red)
+                            tint = MaterialTheme.coloresApp.peligro)
                     }
                 }
             }
 
-            Divider(color = Color.LightGray, thickness = 0.5.dp)
+            Divider(color = MaterialTheme.coloresApp.borde, thickness = 0.5.dp)
             Spacer(modifier = Modifier.height(8.dp))
 
             // Peso y calificación
@@ -263,20 +264,20 @@ private fun ControlClinicoCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 if (control.peso != null) {
-                    Text("Peso: ${control.peso} kg", fontSize = 14.sp, color = Color.Black)
+                    Text("Peso: ${control.peso} kg", fontSize = 14.sp, color = MaterialTheme.coloresApp.texto)
                 }
                 if (control.calificacion != null) {
-                    Text("Calificación: ${control.calificacion}/10", fontSize = 14.sp, color = Color.Black)
+                    Text("Calificación: ${control.calificacion}/10", fontSize = 14.sp, color = MaterialTheme.coloresApp.texto)
                 }
             }
 
             // Guía y TX
             if (!control.guia.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("Guía: ${control.guia}", fontSize = 13.sp, color = Color.DarkGray)
+                Text("Guía: ${control.guia}", fontSize = 13.sp, color = MaterialTheme.coloresApp.textoSecundario)
             }
             if (!control.tx.isNullOrBlank()) {
-                Text("TX: ${control.tx}", fontSize = 13.sp, color = Color.DarkGray)
+                Text("TX: ${control.tx}", fontSize = 13.sp, color = MaterialTheme.coloresApp.textoSecundario)
             }
 
             // Opciones activas
@@ -301,7 +302,7 @@ private fun ControlClinicoCard(
                 Text(
                     "\"${control.observaciones}\"",
                     fontSize = 12.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.coloresApp.textoSecundario,
                     fontWeight = FontWeight.Light
                 )
             }
@@ -316,7 +317,7 @@ private fun ControlClinicoForm(
     onGuardar: (ControlClinico) -> Unit,
     onCancelar: () -> Unit
 ) {
-    val primaryColor = Color(0xFF006192)
+    val primaryColor = MaterialTheme.coloresApp.primario
     val today = LocalDate.now().toString()
 
     var fecha by remember {
@@ -349,23 +350,23 @@ private fun ControlClinicoForm(
     val errores = if (intentoGuardar) Validaciones.validarControl(fecha, peso) else emptyMap()
 
     val textFieldColors = OutlinedTextFieldDefaults.colors(
-        errorContainerColor = Color.White,
-        errorTextColor = Color.Black,
+        errorContainerColor = MaterialTheme.coloresApp.superficie,
+        errorTextColor = MaterialTheme.coloresApp.texto,
         focusedBorderColor = primaryColor,
-        unfocusedBorderColor = Color.LightGray,
+        unfocusedBorderColor = MaterialTheme.coloresApp.borde,
         focusedLabelColor = primaryColor,
-        unfocusedLabelColor = Color.Gray,
-        focusedTextColor = Color.Black,
-        unfocusedTextColor = Color.Black,
-        focusedContainerColor = Color.White,
-        unfocusedContainerColor = Color.White
+        unfocusedLabelColor = MaterialTheme.coloresApp.textoSecundario,
+        focusedTextColor = MaterialTheme.coloresApp.texto,
+        unfocusedTextColor = MaterialTheme.coloresApp.texto,
+        focusedContainerColor = MaterialTheme.coloresApp.superficie,
+        unfocusedContainerColor = MaterialTheme.coloresApp.superficie
     )
 
     val switchColors = SwitchDefaults.colors(
         checkedThumbColor = Color.White,
         checkedTrackColor = primaryColor,
         uncheckedThumbColor = Color.White,
-        uncheckedTrackColor = Color.LightGray
+        uncheckedTrackColor = MaterialTheme.coloresApp.borde
     )
 
     LazyColumn(
@@ -380,7 +381,7 @@ private fun ControlClinicoForm(
                 text = if (controlExistente != null) "Editar Control" else "Nuevo Control",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = MaterialTheme.coloresApp.texto
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -441,7 +442,7 @@ private fun ControlClinicoForm(
         item {
             Text(
                 "Calificación: ${calificacion.toInt()}/10",
-                color = Color.Black,
+                color = MaterialTheme.coloresApp.texto,
                 fontWeight = FontWeight.Medium
             )
             Slider(
@@ -459,7 +460,7 @@ private fun ControlClinicoForm(
             Divider()
             Text(
                 "Opciones de tratamiento",
-                color = Color.Black,
+                color = MaterialTheme.coloresApp.texto,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
@@ -478,7 +479,7 @@ private fun ControlClinicoForm(
                     onClick = onCancelar,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Cancelar", color = Color.Gray)
+                    Text("Cancelar", color = MaterialTheme.coloresApp.textoSecundario)
                 }
                 androidx.compose.material3.Button(
                     onClick = {
@@ -527,7 +528,7 @@ private fun SwitchFila(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, color = Color.Black)
+        Text(label, color = MaterialTheme.coloresApp.texto)
         Switch(checked = checked, onCheckedChange = onCheckedChange, colors = colors)
     }
 }

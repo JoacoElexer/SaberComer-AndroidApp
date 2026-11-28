@@ -1,5 +1,6 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +59,6 @@ import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.PatientsViewModel
 import java.time.LocalDate
 
-private val ColorPrimario = Color(0xFF006192)
 
 @Composable
 fun HomeScreen(
@@ -84,11 +84,11 @@ fun HomeScreen(
 
     val headerBackground = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF006192),
-            Color(0xFF5ABDEF)
+            MaterialTheme.coloresApp.encabezadoInicio,
+            MaterialTheme.coloresApp.encabezadoFin
         )
     )
-    val secondBackground = Color(0xFF5ABDEF)
+    val secondBackground = MaterialTheme.coloresApp.encabezadoFin
 
     var mostrarDialogo by remember { mutableStateOf(false) }
     LaunchedEffect(successMessage, errorMessage) {
@@ -120,7 +120,7 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White)
+                .background(MaterialTheme.coloresApp.fondo)
                 .padding(paddingValues)
         ) {
 
@@ -153,7 +153,7 @@ fun HomeScreen(
                 Column(
                     modifier = Modifier
                         .background(
-                            Color.White,
+                            MaterialTheme.coloresApp.fondo,
                             shape = RoundedCornerShape(topStart = 50.dp)
                         )
                         .fillMaxSize()
@@ -174,7 +174,7 @@ fun HomeScreen(
                         Text(
                             text = if (viewModel.hayFiltroActivo) "$totalPacientes resultado(s)"
                             else "$totalPacientes paciente(s)",
-                            color = Color.Gray,
+                            color = MaterialTheme.coloresApp.textoSecundario,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(start = 24.dp, bottom = 4.dp)
                         )
@@ -285,17 +285,17 @@ private fun BarraBusqueda(
 ) {
     Column(modifier = Modifier.padding(start = 24.dp, end = 16.dp, top = 20.dp, bottom = 4.dp)) {
         val coloresCampo = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = ColorPrimario,
-            unfocusedBorderColor = Color.LightGray,
-            focusedTextColor = Color.Black,
-            unfocusedTextColor = Color.Black,
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
-            cursorColor = ColorPrimario,
-            focusedLeadingIconColor = ColorPrimario,
-            unfocusedLeadingIconColor = Color.Gray,
-            focusedPlaceholderColor = Color.Gray,
-            unfocusedPlaceholderColor = Color.Gray
+            focusedBorderColor = MaterialTheme.coloresApp.primario,
+            unfocusedBorderColor = MaterialTheme.coloresApp.borde,
+            focusedTextColor = MaterialTheme.coloresApp.texto,
+            unfocusedTextColor = MaterialTheme.coloresApp.texto,
+            focusedContainerColor = MaterialTheme.coloresApp.superficie,
+            unfocusedContainerColor = MaterialTheme.coloresApp.superficie,
+            cursorColor = MaterialTheme.coloresApp.primario,
+            focusedLeadingIconColor = MaterialTheme.coloresApp.primario,
+            unfocusedLeadingIconColor = MaterialTheme.coloresApp.textoSecundario,
+            focusedPlaceholderColor = MaterialTheme.coloresApp.textoSecundario,
+            unfocusedPlaceholderColor = MaterialTheme.coloresApp.textoSecundario
         )
 
         if (filtro == FiltroPaciente.FECHA_INICIO) {
@@ -310,7 +310,7 @@ private fun BarraBusqueda(
                     trailingIcon = {
                         if (fecha != null) {
                             IconButton(onClick = onLimpiar) {
-                                Icon(Icons.Default.Close, contentDescription = "Quitar fecha", tint = Color.Gray)
+                                Icon(Icons.Default.Close, contentDescription = "Quitar fecha", tint = MaterialTheme.coloresApp.textoSecundario)
                             }
                         }
                     },
@@ -339,7 +339,7 @@ private fun BarraBusqueda(
                 trailingIcon = {
                     if (texto.isNotEmpty()) {
                         IconButton(onClick = onLimpiar) {
-                            Icon(Icons.Default.Close, contentDescription = "Limpiar búsqueda", tint = Color.Gray)
+                            Icon(Icons.Default.Close, contentDescription = "Limpiar búsqueda", tint = MaterialTheme.coloresApp.textoSecundario)
                         }
                     }
                 },
@@ -364,9 +364,9 @@ private fun BarraBusqueda(
                     onClick = { onFiltroChange(opcion) },
                     label = { Text(opcion.etiqueta, fontSize = 12.sp) },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Color.White,
-                        labelColor = Color.DarkGray,
-                        selectedContainerColor = ColorPrimario,
+                        containerColor = MaterialTheme.coloresApp.superficie,
+                        labelColor = MaterialTheme.coloresApp.textoSecundario,
+                        selectedContainerColor = MaterialTheme.coloresApp.primario,
                         selectedLabelColor = Color.White
                     )
                 )

@@ -1,5 +1,7 @@
 package vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.views
 
+import vrz.JoacoVrz.sabercomer_androidapp.ui.theme.coloresApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,8 +55,6 @@ import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.HeaderComponent
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.Usuario
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.CuentaViewModel
 
-private val ColorPrimario = Color(0xFF006192)
-private val ColorPeligro = Color(0xFFD32F2F)
 
 @Composable
 fun CuentaScreen(
@@ -84,14 +84,14 @@ fun CuentaScreen(
     var confirmarCerrarSesion by remember { mutableStateOf(false) }
 
     val headerBackground = Brush.verticalGradient(
-        colors = listOf(Color(0xFF006192), Color(0xFF5ABDEF))
+        colors = listOf(MaterialTheme.coloresApp.encabezadoInicio, MaterialTheme.coloresApp.encabezadoFin)
     )
-    val secondBackground = Color(0xFF5ABDEF)
+    val secondBackground = MaterialTheme.coloresApp.encabezadoFin
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.coloresApp.fondo)
     ) {
         // 1. HEADER
         Box(
@@ -124,7 +124,7 @@ fun CuentaScreen(
         ) {
             Column(
                 modifier = Modifier
-                    .background(Color.White, shape = RoundedCornerShape(topStart = 50.dp))
+                    .background(MaterialTheme.coloresApp.fondo, shape = RoundedCornerShape(topStart = 50.dp))
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 24.dp),
@@ -148,8 +148,8 @@ fun CuentaScreen(
                     onClick = { confirmarCerrarSesion = true },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(50.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = ColorPeligro),
-                    border = BorderStroke(1.dp, ColorPeligro)
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.coloresApp.peligro),
+                    border = BorderStroke(1.dp, MaterialTheme.coloresApp.peligro)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
@@ -207,10 +207,10 @@ private fun DatosCuenta(usuario: Usuario) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(15.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.coloresApp.superficie)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Datos de la cuenta", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            Text("Datos de la cuenta", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.coloresApp.texto)
             Spacer(modifier = Modifier.height(12.dp))
             FilaDato("Usuario", usuario.usuario)
             FilaDato("Correo", usuario.correo)
@@ -228,8 +228,8 @@ private fun FilaDato(etiqueta: String, valor: String) {
             .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(etiqueta, color = Color.Gray, fontSize = 14.sp)
-        Text(valor, color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(etiqueta, color = MaterialTheme.coloresApp.textoSecundario, fontSize = 14.sp)
+        Text(valor, color = MaterialTheme.coloresApp.texto, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -250,16 +250,16 @@ private fun SolicitudesPendientes(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Solicitudes de cuenta", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            Text("Solicitudes de cuenta", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.coloresApp.texto)
             if (solicitudes.isNotEmpty()) {
                 Spacer(modifier = Modifier.width(8.dp))
-                Badge(containerColor = ColorPeligro, contentColor = Color.White) {
+                Badge(containerColor = MaterialTheme.coloresApp.peligro, contentColor = Color.White) {
                     Text(solicitudes.size.toString())
                 }
             }
             Spacer(modifier = Modifier.weight(1f))
             IconButton(onClick = onRecargar, enabled = !cargando) {
-                Icon(Icons.Default.Refresh, contentDescription = "Actualizar solicitudes", tint = ColorPrimario)
+                Icon(Icons.Default.Refresh, contentDescription = "Actualizar solicitudes", tint = MaterialTheme.coloresApp.primario)
             }
         }
 
@@ -270,7 +270,7 @@ private fun SolicitudesPendientes(
                 }
             }
             solicitudes.isEmpty() -> {
-                Text("No hay solicitudes pendientes.", color = Color.Gray, fontSize = 14.sp)
+                Text("No hay solicitudes pendientes.", color = MaterialTheme.coloresApp.textoSecundario, fontSize = 14.sp)
             }
             else -> {
                 solicitudes.forEach { cuenta ->
@@ -299,13 +299,13 @@ private fun SolicitudCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(15.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.coloresApp.superficie)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(cuenta.usuario, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.Black)
-            Text(cuenta.correo, fontSize = 14.sp, color = Color.Gray)
+            Text(cuenta.usuario, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.coloresApp.texto)
+            Text(cuenta.correo, fontSize = 14.sp, color = MaterialTheme.coloresApp.textoSecundario)
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color(0xFFEEEEEE))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.coloresApp.divisor)
 
             if (procesando) {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -318,8 +318,8 @@ private fun SolicitudCard(
                         enabled = !bloqueado,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(50.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ColorPeligro),
-                        border = BorderStroke(1.dp, ColorPeligro.copy(alpha = if (bloqueado) 0.3f else 1f))
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.coloresApp.peligro),
+                        border = BorderStroke(1.dp, MaterialTheme.coloresApp.peligro.copy(alpha = if (bloqueado) 0.3f else 1f))
                     ) {
                         Text("Rechazar")
                     }
@@ -328,7 +328,7 @@ private fun SolicitudCard(
                         enabled = !bloqueado,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(50.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = ColorPrimario, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.coloresApp.primario, contentColor = Color.White)
                     ) {
                         Text("Aprobar")
                     }
