@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.BarraFiltroFechas
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.CampoFecha
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.SelectorRangoFechas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.ConfirmacionDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.MedidasCorporales
@@ -326,13 +327,10 @@ private fun RecordMedidasForm(
             fontWeight = FontWeight.Bold,
             color = Color.Black
         )
-        OutlinedTextField(
-            value = fecha,
-            onValueChange = { fecha = it },
-            label = { Text("Fecha (yyyy-MM-dd)") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            colors = textFieldColors
+        CampoFecha(
+            label = "Fecha de las medidas",
+            valor = fecha,
+            onValueChange = { fecha = it }
         )
         // Las 4 medidas en dos filas de 2
         Row(

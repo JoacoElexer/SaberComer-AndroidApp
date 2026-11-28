@@ -21,10 +21,6 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -35,8 +31,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,13 +50,13 @@ import androidx.navigation.NavController
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.ConfirmacionDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.HeaderComponent
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.SelectorFecha
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.patientCard
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.FiltroPaciente
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.navigation.Screen
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.viewModels.PatientsViewModel
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 private val ColorPrimario = Color(0xFF006192)
 
@@ -378,43 +372,5 @@ private fun BarraBusqueda(
                 )
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SelectorFecha(
-    fechaInicial: LocalDate?,
-    onConfirmar: (LocalDate) -> Unit,
-    onCancelar: () -> Unit
-) {
-    // El DatePicker trabaja con la medianoche UTC del día elegido
-    val estado = rememberDatePickerState(
-        initialSelectedDateMillis = (fechaInicial ?: LocalDate.now())
-            .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    )
-    val colores = DatePickerDefaults.colors(
-        containerColor = Color.White,
-        selectedDayContainerColor = ColorPrimario,
-        todayDateBorderColor = ColorPrimario,
-        todayContentColor = ColorPrimario
-    )
-
-    DatePickerDialog(
-        onDismissRequest = onCancelar,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    estado.selectedDateMillis?.let { onConfirmar(DateUtils.millisDatePickerAFecha(it)) }
-                        ?: onCancelar()
-                }
-            ) { Text("Aceptar", color = ColorPrimario) }
-        },
-        dismissButton = {
-            TextButton(onClick = onCancelar) { Text("Cancelar", color = Color.Gray) }
-        },
-        colors = colores
-    ) {
-        DatePicker(state = estado, colors = colores)
     }
 }

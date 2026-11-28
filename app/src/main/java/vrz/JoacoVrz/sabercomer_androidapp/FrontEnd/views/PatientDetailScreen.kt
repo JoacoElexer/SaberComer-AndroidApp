@@ -57,6 +57,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.CampoFecha
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.utils.DateUtils
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.HeaderComponent
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.AntecedentesGinecoObstetricos
@@ -343,13 +345,17 @@ fun DetallesDeFicha(paciente: Paciente, isEditing: Boolean, onValueChange: (Paci
             setter = { onValueChange(paciente.copy(ciudad = it)) }
         )
 
-        // Campo de Fechas (Solo lectura para esta demo, pero se puede editar)
-        Campo(
-            label = "Fecha Nacimiento",
-            value = paciente.fechaNacimiento,
-            setter = { onValueChange(paciente.copy(fechaNacimiento = it)) }
+        // Fechas: se eligen con calendario y se guardan como "AAAA-MM-DD"
+        if (isEditing) {
+            CampoFecha(
+                label = "Fecha de nacimiento",
+                valor = paciente.fechaNacimiento,
+                onValueChange = { onValueChange(paciente.copy(fechaNacimiento = it)) }
             )
-        CampoSoloLectura(label = "Fecha de Inicio", value = paciente.fechaInicio)
+        } else {
+            CampoSoloLectura(label = "Fecha de nacimiento", value = DateUtils.formatearFecha(paciente.fechaNacimiento))
+        }
+        CampoSoloLectura(label = "Fecha de inicio", value = DateUtils.formatearFecha(paciente.fechaInicio))
 
         Spacer(modifier = Modifier.height(20.dp))
 

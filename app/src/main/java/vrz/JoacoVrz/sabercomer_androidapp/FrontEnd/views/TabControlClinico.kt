@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.AvisoDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.BarraFiltroFechas
+import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.CampoFecha
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.SelectorRangoFechas
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.components.ConfirmacionDialog
 import vrz.JoacoVrz.sabercomer_androidapp.FrontEnd.models.ControlClinico
@@ -373,13 +374,10 @@ private fun ControlClinicoForm(
             Spacer(modifier = Modifier.height(8.dp))
         }
         item {
-            OutlinedTextField(
-                value = fecha,
-                onValueChange = { fecha = it },
-                label = { Text("Fecha (yyyy-MM-dd)") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                colors = textFieldColors
+            CampoFecha(
+                label = "Fecha del control",
+                valor = fecha,
+                onValueChange = { fecha = it }
             )
         }
         item {
