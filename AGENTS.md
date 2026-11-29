@@ -245,6 +245,7 @@ Login con cuenta pendiente o rechazada → 403 con mensaje de la API
 - [ ] Modo sin conexión con sincronización (ver "Plan acordado"; el JWT se puede verificar sin conexión con `GET /users/public-key`)
 - [ ] Papelera de reciclaje de pacientes (ver "Plan acordado")
 - [ ] Notificaciones del sistema con interruptores en Mi cuenta (ver "Plan acordado")
+- [ ] Registro desde fotos de hojas en papel con OCR (ver "Plan acordado")
 
 ---
 
@@ -253,6 +254,7 @@ Login con cuenta pendiente o rechazada → 403 con mensaje de la API
 Decisiones tomadas con Joaco el 2026-11-28. No volver a discutir lo ya decidido; solo preguntar lo marcado como pendiente.
 
 ### Modo sin conexión — opción B (app + cambios pequeños en la API)
+Rama: `feature/offline-sync`.
 - **API:**
   - Aceptar el UUID generado en el teléfono al crear (hoy lo ignora y genera el suyo).
   - Permitir pedir solo cambios: `?actualizadoDesde=<fecha>` (con `updatedAt`).
@@ -278,6 +280,17 @@ Decisiones tomadas con Joaco el 2026-11-28. No volver a discutir lo ya decidido;
 - Se activan y desactivan desde **Mi cuenta**.
 - **Pendiente:** revisar los detalles. Candidatas: solicitudes de cuenta (admin), cambios sin sincronizar, conflictos, sesión por vencer, pacientes sin seguimiento (días por definir), "tu cuenta fue aprobada" (requeriría Firebase o correo).
 - Propuesta técnica: empezar con WorkManager (revisión periódica, solo con red) y canales separados; Firebase solo si hace falta. Pedir el permiso de Android 13+ en un momento con sentido, no al abrir la app.
+
+### Registro desde fotos de hojas en papel (escaneo)
+Decisiones del 2026-11-29. Rama: `feature/paper-scan`.
+- **Formatos:** las hojas son formatos impresos que se llenan a mano en la consulta: ficha clínica, control clínico y récord de medidas.
+- **Captura:** una o varias fotos seguidas. Con la cámara activa se elige el tipo de hoja (ficha / control / medidas) o se usa la detección automática por el título impreso; **cuál de las dos queda se decide después de probarlas**. Recorte y enderezado con ML Kit Document Scanner.
+- **Paciente:** antes de guardar se elige con un selector/buscador sobre los pacientes existentes. Si la hoja es una ficha clínica, se crea un paciente nuevo (primero la ficha, luego sus controles y medidas).
+- **Varios registros por hoja:** el control clínico y el récord de medidas tienen una tabla con varias fechas; una foto genera **varios registros** para confirmar.
+- **Revisión:** "Siguiente" abre la revisión hoja por hoja: foto arriba (con zoom) y el formulario de siempre ya llenado abajo, con lo dudoso marcado. **Confirmar** guarda y descarta la foto; **Descartar** la borra sin guardar. Nunca se guarda sin confirmar.
+- **Fotos:** solo en la caché de la app, se borran al confirmar o descartar.
+- **Lectura (OCR):** empezar con ML Kit Text Recognition en el teléfono (gratis, sin conexión, privado), leyendo por posición gracias al formato fijo. Las casillas marcadas (AHF, opciones del control) se detectan aparte, por cuánto está rellena la casilla. La lectura va detrás de una interfaz intercambiable ("lector de hoja") para poder cambiarla por un OCR en la nube (p. ej. Azure Document Intelligence) si la letra a mano no se lee bien.
+- **Pendiente:** Joaco compartirá fotos reales de cada formato (con datos tapados) para un prototipo que mida qué tanto lee el OCR del teléfono antes de construir el resto.
 
 ---
 
